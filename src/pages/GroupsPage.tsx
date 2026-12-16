@@ -1,8 +1,10 @@
 import { GroupCard } from "@/components/groups/GroupCard";
 import { GroupListSkeleton } from "@/components/groups/GroupListSkeleton";
+import { NewGroupDialog } from "@/components/groups/NewGroupDialog";
 import { Button } from "@/components/ui/button";
 import { useAfterDelay } from "@/hooks/useAfterDelay";
 import { useMe } from "@/hooks/useMe";
+import { useModalParam } from "@/hooks/useModalParam";
 import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/lib/supabase";
 
@@ -29,15 +31,19 @@ function EmptyState() {
 export default function GroupsPage() {
   const { session } = useSession();
   const me = useMe();
+  const { open } = useModalParam();
   const showSkeleton = useAfterDelay(me.isPending);
 
   return (
     <main className="mx-auto max-w-3xl p-4">
       <header className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Groups</h1>
-        <Button variant="outline" onClick={() => supabase.auth.signOut()}>
-          Sign out
-        </Button>
+        <div className="flex gap-2">
+          <Button onClick={() => open("new-group")}>New group</Button>
+          <Button variant="outline" onClick={() => supabase.auth.signOut()}>
+            Sign out
+          </Button>
+        </div>
       </header>
       <p className="mb-4 text-sm text-muted-foreground">Signed in as {session?.user.email}</p>
       {showSkeleton && <GroupListSkeleton />}
@@ -50,6 +56,7 @@ export default function GroupsPage() {
           ))}
         </ul>
       )}
+      <NewGroupDialog />
     </main>
   );
 }
