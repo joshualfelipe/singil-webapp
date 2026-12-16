@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { describeExpense, describePayer, type HistoryItem, initials } from "./history";
+import { describeExpense, describePayer, type ExpenseItem, initials } from "./history";
 
 const ME = "me";
 const ANA = { user_id: "ana", name: "Ana Cruz", avatar_url: null };
 
-function expense(overrides: Partial<HistoryItem>): HistoryItem {
+function expense(overrides: Partial<ExpenseItem>): ExpenseItem {
   return {
     type: "expense",
     id: "e1",

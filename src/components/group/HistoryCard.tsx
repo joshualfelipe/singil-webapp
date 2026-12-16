@@ -1,12 +1,12 @@
 import type { components } from "@/api/schema";
 import { Card, Row } from "@/components/group/Card";
 import { formatDate } from "@/lib/dates";
-import { describeExpense, describePayer, type HistoryItem } from "@/lib/history";
+import { describeExpense, describePayer, type ExpenseItem, type HistoryItem, isExpense } from "@/lib/history";
 import { TONE_CLASS } from "@/lib/tone";
 
 type Members = components["schemas"]["MemberResponse"][];
 
-type RowProps = { item: HistoryItem; members: Members; meId: string; onSelect: () => void };
+type RowProps = { item: ExpenseItem; members: Members; meId: string; onSelect: () => void };
 
 function HistoryRow({ item, members, meId, onSelect }: RowProps) {
   const effect = describeExpense(item, meId);
@@ -40,7 +40,7 @@ export function HistoryCard({ items, members, meId, onSelect, className }: Props
     <Card className={className}>
       <h2 className="text-[17px] font-semibold">History</h2>
       <p className="text-sm text-muted-foreground">Only expenses you are involved in</p>
-      {items.map((item) => (
+      {items.filter(isExpense).map((item) => (
         <HistoryRow key={item.id} item={item} members={members} meId={meId} onSelect={() => onSelect(item.id)} />
       ))}
     </Card>

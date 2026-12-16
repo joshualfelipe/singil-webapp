@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/groups/{group_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Group History */
+        get: operations["group_history_api_v1_groups__group_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{group_id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Group Activity */
+        get: operations["group_activity_api_v1_groups__group_id__activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -159,10 +193,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/{group_id}/settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Settlement
+         * @description Record a payment, or settle the whole balance with one person.
+         */
+        post: operations["create_settlement_api_v1_groups__group_id__settlements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settlements/{settlement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Undo Settlement */
+        delete: operations["undo_settlement_api_v1_settlements__settlement_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ActivityEntry
+         * @description Who did what; before and after are the item as it was and became.
+         */
+        ActivityEntry: {
+            /** Id */
+            id: number;
+            /** Action */
+            action: string;
+            /**
+             * Actor
+             * Format: uuid
+             */
+            actor: string;
+            /** Entity Id */
+            entity_id: string | null;
+            /** Before */
+            before: {
+                [key: string]: unknown;
+            } | null;
+            /** After */
+            after: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * ActivityPage
+         * @description One page of the audit log, newest first; next_cursor is null on the last page.
+         */
+        ActivityPage: {
+            /** Items */
+            items: components["schemas"]["ActivityEntry"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** AddMemberRequest */
         AddMemberRequest: {
             /** Email */
@@ -180,6 +291,52 @@ export interface components {
         CreateGroupRequest: {
             /** Name */
             name: string;
+        };
+        /** ExpenseHistoryItem */
+        ExpenseHistoryItem: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "expense";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Description */
+            description: string;
+            /** Amount Centavos */
+            amount_centavos: number;
+            /**
+             * Paid By
+             * Format: uuid
+             */
+            paid_by: string;
+            /**
+             * Expense Date
+             * Format: date
+             */
+            expense_date: string;
+            /**
+             * Split Type
+             * @enum {string}
+             */
+            split_type: "equal" | "exact" | "percent" | "shares";
+            /** Note */
+            note: string | null;
+            /** My Share Centavos */
+            my_share_centavos: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /**
          * ExpenseRequest
@@ -330,7 +487,7 @@ export interface components {
             /** Suggested Payments */
             suggested_payments: components["schemas"]["SuggestedPayment"][];
             /** History */
-            history: components["schemas"]["HistoryItem"][];
+            history: (components["schemas"]["ExpenseHistoryItem"] | components["schemas"]["SettlementHistoryItem"])[];
             /** Settled Count */
             settled_count: number;
             /** Next Cursor */
@@ -365,7 +522,7 @@ export interface components {
         };
         /**
          * GroupSummary
-         * @description One row of "my groups". TODO: my_net_centavos is 0 until balances exist.
+         * @description One row of "my groups"; my_net_centavos is positive when I am owed.
          */
         GroupSummary: {
             /**
@@ -389,53 +546,14 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
-         * HistoryItem
-         * @description One row of History, seen by someone involved in it. TODO: settlements join later.
+         * HistoryPage
+         * @description One page of History; next_cursor is an opaque string, null on the last page.
          */
-        HistoryItem: {
-            /**
-             * Type
-             * @constant
-             */
-            type: "expense";
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Description */
-            description: string;
-            /** Amount Centavos */
-            amount_centavos: number;
-            /**
-             * Paid By
-             * Format: uuid
-             */
-            paid_by: string;
-            /**
-             * Expense Date
-             * Format: date
-             */
-            expense_date: string;
-            /**
-             * Split Type
-             * @enum {string}
-             */
-            split_type: "equal" | "exact" | "percent" | "shares";
-            /** Note */
-            note: string | null;
-            /** My Share Centavos */
-            my_share_centavos: number;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
+        HistoryPage: {
+            /** Items */
+            items: (components["schemas"]["ExpenseHistoryItem"] | components["schemas"]["SettlementHistoryItem"])[];
+            /** Next Cursor */
+            next_cursor: string | null;
         };
         /**
          * MeResponse
@@ -493,6 +611,11 @@ export interface components {
             item: components["schemas"]["GroupResponse"];
             overview: components["schemas"]["GroupOverviewResponse"];
         };
+        /** MutationResponse[SettlementResponse] */
+        MutationResponse_SettlementResponse_: {
+            item: components["schemas"]["SettlementResponse"];
+            overview: components["schemas"]["GroupOverviewResponse"];
+        };
         /**
          * PairwiseBalance
          * @description My running balance with one other member; positive means they owe me.
@@ -526,6 +649,129 @@ export interface components {
         RenameGroupRequest: {
             /** Name */
             name: string;
+        };
+        /**
+         * SettleAllRequest
+         * @description Settle the whole balance with one person (D23).
+         *
+         *     expected_amount_centavos is the amount the client is showing; the server
+         *     recomputes the balance and refuses (409) if it is different.
+         */
+        SettleAllRequest: {
+            /**
+             * With User
+             * Format: uuid
+             */
+            with_user: string;
+            /**
+             * Settle All
+             * @constant
+             */
+            settle_all: true;
+            /** Expected Amount Centavos */
+            expected_amount_centavos: number;
+        };
+        /** SettlementHistoryItem */
+        SettlementHistoryItem: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "settlement";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * From User
+             * Format: uuid
+             */
+            from_user: string;
+            /**
+             * To User
+             * Format: uuid
+             */
+            to_user: string;
+            /** Amount Centavos */
+            amount_centavos: number;
+            /**
+             * Settled On
+             * Format: date
+             */
+            settled_on: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * SettlementRequest
+         * @description Record a payment. settled_on defaults to today in the app time zone.
+         */
+        SettlementRequest: {
+            /**
+             * From User
+             * Format: uuid
+             */
+            from_user: string;
+            /**
+             * To User
+             * Format: uuid
+             */
+            to_user: string;
+            /** Amount Centavos */
+            amount_centavos: number;
+            /** Settled On */
+            settled_on?: string | null;
+        };
+        /** SettlementResponse */
+        SettlementResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Group Id
+             * Format: uuid
+             */
+            group_id: string;
+            /**
+             * From User
+             * Format: uuid
+             */
+            from_user: string;
+            /**
+             * To User
+             * Format: uuid
+             */
+            to_user: string;
+            /** Amount Centavos */
+            amount_centavos: number;
+            /**
+             * Settled On
+             * Format: date
+             */
+            settled_on: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Deleted At */
+            deleted_at?: string | null;
         };
         /** SplitResponse */
         SplitResponse: {
@@ -574,6 +820,73 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    group_history_api_v1_groups__group_id__history_get: {
+        parameters: {
+            query?: {
+                view?: "active" | "settled";
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    group_activity_api_v1_groups__group_id__activity_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     me_api_v1_me_get: {
         parameters: {
             query?: never;
@@ -898,6 +1211,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MutationResponse_AddMemberResult_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_settlement_api_v1_groups__group_id__settlements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettlementRequest"] | components["schemas"]["SettleAllRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResponse_SettlementResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_settlement_api_v1_settlements__settlement_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                settlement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResponse_SettlementResponse_"];
                 };
             };
             /** @description Validation Error */
