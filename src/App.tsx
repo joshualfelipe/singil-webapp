@@ -1,21 +1,25 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { SessionProvider } from "@/components/SessionProvider";
+import { queryClient } from "@/lib/queryClient";
 import GroupsPage from "@/pages/GroupsPage";
 import LoginPage from "@/pages/LoginPage";
 
 export default function App() {
   return (
-    <SessionProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route element={<ProtectedRoute />}>
-            <Route path="/groups" element={<GroupsPage />} />
-          </Route>
-          <Route path="*" element={<Navigate to="/groups" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </SessionProvider>
+    <QueryClientProvider client={queryClient}>
+      <SessionProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/groups" element={<GroupsPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/groups" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </SessionProvider>
+    </QueryClientProvider>
   );
 }
