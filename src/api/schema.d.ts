@@ -193,6 +193,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/{group_id}/members/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Leave Group */
+        delete: operations["leave_group_api_v1_groups__group_id__members_me_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/groups/{group_id}/members/{user_id}": {
         parameters: {
             query?: never;
@@ -586,6 +603,18 @@ export interface components {
              * @default []
              */
             former_members: components["schemas"]["MemberResponse"][];
+        };
+        /**
+         * LeaveGroupResponse
+         * @description No overview: the person who left no longer has access to the group.
+         */
+        LeaveGroupResponse: {
+            item: components["schemas"]["LeaveGroupResult"];
+        };
+        /** LeaveGroupResult */
+        LeaveGroupResult: {
+            /** Message */
+            message: string;
         };
         /**
          * MeResponse
@@ -1253,6 +1282,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MutationResponse_AddMemberResult_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leave_group_api_v1_groups__group_id__members_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveGroupResponse"];
                 };
             };
             /** @description Validation Error */
