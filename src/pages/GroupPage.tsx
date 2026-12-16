@@ -57,6 +57,7 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
           <GroupTabs groupId={groupId} settledCount={data.settled_count} />
           {tab === "expenses" && (
             <ExpensesTab
+              groupId={groupId}
               data={data}
               meId={meId}
               onAddExpense={addExpense}

@@ -17,3 +17,15 @@ export function useSettledHistory(groupId: string) {
     getNextPageParam: (last) => last.next_cursor ?? undefined,
   });
 }
+
+// The first page of active History arrives with the overview; this loads the pages after it.
+// The overview version is part of the key, so any change to the group drops the extra pages.
+export function useMoreHistory(groupId: string, version: number, firstCursor: string | null) {
+  return useInfiniteQuery({
+    queryKey: ["group", groupId, "history", "active", version],
+    enabled: false,
+    initialPageParam: firstCursor ?? undefined,
+    queryFn: async ({ pageParam }) => unwrap(await historyQuery(groupId, "active", pageParam)),
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+  });
+}
