@@ -5,22 +5,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Spec tokens that shadcn does not define. background, card, accent, primary
+   and the rest are set in :root below so shadcn components use them too. */
 @theme {
-  --color-background: #f6f7f4;
   --color-ink: #1b1f1d;
-  --color-accent: #0f6b5c;
   --color-owe: #a8490f;
-  --color-card: #ffffff;
   --color-line: #e1e5df;
   --color-danger: #b3261e;
   --radius-card: 14px;
-  --font-sans: "Inter", system-ui, sans-serif;
-}
-
-body {
-  background: var(--color-background);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
 }
 
 @theme inline {
@@ -67,24 +59,24 @@ body {
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: #f6f7f4;
+  --foreground: #1b1f1d;
+  --card: #ffffff;
+  --card-foreground: #1b1f1d;
+  --popover: #ffffff;
+  --popover-foreground: #1b1f1d;
+  --primary: #0f6b5c;
+  --primary-foreground: #ffffff;
+  --secondary: #eef1ec;
+  --secondary-foreground: #1b1f1d;
+  --muted: #eef1ec;
+  --muted-foreground: #5b635e;
+  --accent: #0f6b5c;
+  --accent-foreground: #ffffff;
+  --destructive: #b3261e;
+  --border: #e1e5df;
+  --input: #c9cfc8;
+  --ring: #0f6b5c;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
