@@ -59,3 +59,17 @@ test("the sidebar shows on desktop only and keeps New group on the same page", a
   await expect(page).toHaveURL(/\/groups\/g1\?modal=new-group/);
   await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+test("follows the dark system theme and the menu can override it", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await signIn(page);
+  await page.goto("/groups");
+  const html = page.locator("html");
+
+  await expect(html).toHaveClass(/dark/);
+  await page.screenshot({ path: `e2e/shots/groups-dark-${test.info().project.name}.png`, fullPage: true });
+
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitemradio", { name: "Light" }).click();
+  await expect(html).not.toHaveClass(/dark/);
+});

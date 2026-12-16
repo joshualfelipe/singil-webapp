@@ -8,14 +8,14 @@
 /* Spec tokens that shadcn does not define. background, card, accent, primary
    and the rest are set in :root below so shadcn components use them too. */
 @theme {
-  --color-ink: #1b1f1d;
-  --color-owe: #a8490f;
-  --color-line: #e1e5df;
-  --color-danger: #b3261e;
   --radius-card: 14px;
 }
 
 @theme inline {
+  --color-ink: var(--ink);
+  --color-owe: var(--owe);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
   --font-heading: var(--font-sans);
   --font-sans: 'Inter Variable', sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -59,6 +59,11 @@
 }
 
 :root {
+  color-scheme: light;
+  --ink: #1b1f1d;
+  --owe: #a8490f;
+  --line: #e1e5df;
+  --danger: #b3261e;
   --background: #f6f7f4;
   --foreground: #1b1f1d;
   --card: #ffffff;
@@ -94,37 +99,37 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+  --ink: #2a322e;
+  --owe: #f0a066;
+  --line: #2a312e;
+  --danger: #f2877f;
+  --background: #0f1311;
+  --foreground: #e8ece9;
+  --card: #171c19;
+  --card-foreground: #e8ece9;
+  --popover: #171c19;
+  --popover-foreground: #e8ece9;
+  --primary: #14806e;
+  --primary-foreground: #ffffff;
+  --secondary: #202723;
+  --secondary-foreground: #e8ece9;
+  --muted: #202723;
+  --muted-foreground: #9aa59f;
+  --accent: #4fc3a5;
+  --accent-foreground: #0b1512;
+  --destructive: #f2877f;
+  --border: #2a312e;
+  --input: #3a443f;
+  --ring: #4fc3a5;
+  --sidebar: #171c19;
+  --sidebar-foreground: #e8ece9;
+  --sidebar-primary: #14806e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #202723;
+  --sidebar-accent-foreground: #e8ece9;
+  --sidebar-border: #2a312e;
+  --sidebar-ring: #4fc3a5;
 }
 
 @layer base {

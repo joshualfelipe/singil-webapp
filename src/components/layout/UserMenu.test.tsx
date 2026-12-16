@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { saveTheme } from "@/lib/theme";
 import { UserMenu } from "./UserMenu";
 
 const signOut = vi.fn();
@@ -10,6 +11,7 @@ vi.mock("@/hooks/useMe", () => ({ useMe: () => ({ data: { name: "Ana", email: "a
 
 afterEach(() => {
   cleanup();
+  saveTheme("system");
   signOut.mockReset();
 });
 
@@ -37,5 +39,21 @@ describe("UserMenu", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
 
     expect(signOut).toHaveBeenCalled();
+  });
+
+  it("switches to dark and remembers the choice", async () => {
+    openMenu();
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: "Dark" }));
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(localStorage.getItem("singil-theme")).toBe("dark");
+  });
+
+  it("goes back to following the system", async () => {
+    saveTheme("dark");
+    openMenu();
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: "System" }));
+
+    expect(localStorage.getItem("singil-theme")).toBeNull();
   });
 });
