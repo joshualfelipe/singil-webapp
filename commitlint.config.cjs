@@ -9,7 +9,7 @@ module.exports = {
         "api-client", "ui", "e2e", "ci", "deps", "docs",
       ],
     ],
-    "subject-case": [2, "always", "lower-case"],
+    "subject-case": [0],
     "header-max-length": [2, "always", 72],
   },
 };
