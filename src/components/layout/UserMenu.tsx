@@ -42,14 +42,7 @@ export function UserMenu() {
               <p className="truncate text-sm text-muted-foreground">{me.email}</p>
             </div>
           )}
-          <DropdownMenu.Item asChild className={`${ITEM_CLASS} mt-2`}>
-            <Link to="/profile">
-              <UserRound className="size-4" />
-              Profile
-            </Link>
-          </DropdownMenu.Item>
-          <DropdownMenu.Separator className="my-2 h-px bg-line" />
-          <div className="flex min-h-11 items-center justify-between px-3">
+          <div className="mt-2 flex min-h-11 items-center justify-between px-3">
             <DropdownMenu.Label className="text-sm">Theme</DropdownMenu.Label>
             <DropdownMenu.RadioGroup
               value={theme}
@@ -71,6 +64,12 @@ export function UserMenu() {
             </DropdownMenu.RadioGroup>
           </div>
           <DropdownMenu.Separator className="my-2 h-px bg-line" />
+          <DropdownMenu.Item asChild className={ITEM_CLASS}>
+            <Link to="/profile">
+              <UserRound className="size-4" />
+              Profile
+            </Link>
+          </DropdownMenu.Item>
           <DropdownMenu.Item className={ITEM_CLASS} onSelect={() => supabase.auth.signOut()}>
             <LogOut className="size-4" />
             Sign out
