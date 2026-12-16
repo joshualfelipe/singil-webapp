@@ -1,13 +1,13 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import { Link } from "react-router";
 import type { components } from "@/api/schema";
 import { GroupActions } from "@/components/group/GroupActions";
 
 type Group = components["schemas"]["GroupDetails"];
 
-type Props = { group: Group; memberCount: number; onAddExpense: () => void };
+type Props = { group: Group; memberCount: number; onAddExpense: () => void; onRename: () => void };
 
-export function GroupHeader({ group, memberCount, onAddExpense }: Props) {
+export function GroupHeader({ group, memberCount, onAddExpense, onRename }: Props) {
   const members = memberCount === 1 ? "1 member" : `${memberCount} members`;
 
   return (
@@ -20,7 +20,17 @@ export function GroupHeader({ group, memberCount, onAddExpense }: Props) {
         <ArrowLeft className="size-6" />
       </Link>
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-xl font-semibold min-[900px]:text-[28px]">{group.name}</h1>
+        <div className="flex items-center gap-0.5">
+          <h1 className="truncate text-xl font-semibold min-[900px]:text-[28px]">{group.name}</h1>
+          <button
+            type="button"
+            aria-label="Rename group"
+            onClick={onRename}
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
+          >
+            <Pencil className="size-5" />
+          </button>
+        </div>
         <p className="text-sm text-muted-foreground">{members} · PHP (₱)</p>
       </div>
       <GroupActions onAddExpense={onAddExpense} className="hidden min-[900px]:flex" />

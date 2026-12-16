@@ -10,6 +10,7 @@ import { GroupSkeleton } from "@/components/group/GroupSkeleton";
 import { GroupTabs } from "@/components/group/GroupTabs";
 import { HistoryCard } from "@/components/group/HistoryCard";
 import { PeopleCard } from "@/components/group/PeopleCard";
+import { RenameGroupDialog } from "@/components/group/RenameGroupDialog";
 import { useAfterDelay } from "@/hooks/useAfterDelay";
 import { useGroupOverview } from "@/hooks/useGroupOverview";
 import { useModalParam } from "@/hooks/useModalParam";
@@ -36,7 +37,12 @@ export default function GroupPage() {
       )}
       {data && (
         <>
-          <GroupHeader group={data.group} memberCount={data.members.length} onAddExpense={addExpense} />
+          <GroupHeader
+            group={data.group}
+            memberCount={data.members.length}
+            onAddExpense={addExpense}
+            onRename={() => open("rename")}
+          />
           <GroupTabs settledCount={data.settled_count} />
           <div className="grid items-start gap-4 min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] min-[900px]:gap-6">
             <BalanceCard
@@ -51,6 +57,7 @@ export default function GroupPage() {
             )}
           </div>
           <AddExpenseDialog groupId={groupId} members={data.members} meId={meId} />
+          <RenameGroupDialog groupId={groupId} currentName={data.group.name} />
         </>
       )}
     </main>

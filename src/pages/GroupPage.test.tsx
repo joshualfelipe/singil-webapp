@@ -84,6 +84,7 @@ describe("GroupPage", () => {
     expect(screen.getByText("you lent ₱4,800.00")).toBeTruthy();
     expect(screen.getByText("“Jonas Grill”")).toBeTruthy();
     expect(screen.getByText("Settled (3)")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Rename group" })).toBeTruthy();
   });
 
   it("shows the empty state for a group with no expenses", async () => {
