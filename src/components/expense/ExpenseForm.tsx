@@ -1,6 +1,6 @@
 import { Controller, type SubmitHandler, type UseFormReturn } from "react-hook-form";
 import type { components } from "@/api/schema";
-import { Field, FIELD_CLASS } from "@/components/expense/Field";
+import { Field, FIELD_CLASS, SELECT_CLASS } from "@/components/expense/Field";
 import type { ExpenseFormValues } from "@/components/expense/expenseSchema";
 import { SplitRows } from "@/components/expense/SplitRows";
 import { Input } from "@/components/ui/input";
@@ -31,7 +31,7 @@ function AmountField({ form }: Pick<Props, "form">) {
               inputMode="decimal"
               placeholder="0.00"
               autoComplete="off"
-              className="h-14 pl-9 text-xl"
+              className="h-14 pl-9 text-xl md:text-xl"
               value={field.value}
               aria-invalid={!!form.formState.errors.amount}
               onChange={(event) => field.onChange(sanitizeAmount(event.target.value))}
@@ -93,7 +93,7 @@ export function ExpenseForm({ formId, form, members, meId, onSubmit, error }: Pr
         <AmountField form={form} />
         <div className="grid grid-cols-2 gap-3">
           <Field label="Paid by" htmlFor="paid_by" error={errors.paid_by?.message}>
-            <select id="paid_by" className={FIELD_CLASS} {...register("paid_by")}>
+            <select id="paid_by" className={SELECT_CLASS} {...register("paid_by")}>
               {members.map((member) => (
                 <option key={member.user_id} value={member.user_id}>
                   {member.user_id === meId ? "You" : member.name}

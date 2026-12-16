@@ -2,7 +2,7 @@ import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
 import { saveErrorMessage } from "@/api/errors";
 import type { components } from "@/api/schema";
-import { FIELD_CLASS, Field } from "@/components/expense/Field";
+import { FIELD_CLASS, Field, SELECT_CLASS } from "@/components/expense/Field";
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -91,7 +91,7 @@ function OpenSettleDialog({ groupId, members, balances, meId, withUser, onClose 
       ) : (
         <form id={FORM_ID} onSubmit={submit} className="grid gap-4">
           <Field label="Settle with" htmlFor="settle-person">
-            <select id="settle-person" className={FIELD_CLASS} value={personId} onChange={(e) => choosePerson(e.target.value)}>
+            <select id="settle-person" className={SELECT_CLASS} value={personId} onChange={(e) => choosePerson(e.target.value)}>
               {openList.map(({ member, owed: open, direction: dir }) => (
                 <option key={member.user_id} value={member.user_id}>
                   {member.name} · {dir === "paid" ? "you owe" : "owes you"} {formatPeso(open)}
@@ -107,7 +107,7 @@ function OpenSettleDialog({ groupId, members, balances, meId, withUser, onClose 
                 inputMode="decimal"
                 placeholder="0.00"
                 autoComplete="off"
-                className="h-14 pl-9 text-xl"
+                className="h-14 pl-9 text-xl md:text-xl"
                 value={amountText}
                 onChange={(event) => setAmountText(sanitizeAmount(event.target.value))}
               />

@@ -20,3 +20,6 @@ export function Field({ label, htmlFor, error, children }: Props) {
 }
 
 export const FIELD_CLASS = "h-12 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-danger";
+
+// A native select with its arrow inset from the right edge (.select-chevron is in index.css)
+export const SELECT_CLASS = `${FIELD_CLASS} select-chevron`;
