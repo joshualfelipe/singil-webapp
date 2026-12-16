@@ -161,7 +161,7 @@ describe("MembersDialog", () => {
       await waitFor(() => expect(screen.queryByText("Remove Ana Cruz from Boracay Trip?")).toBeNull());
     });
 
-    it("explains an open balance with the server message and a way to Settle up", async () => {
+    it("explains the open balance with the amount and a way to Settle up", async () => {
       del.mockResolvedValue({
         error: { error: { code: "BALANCE_NOT_ZERO", message: "Settle up with this person before removing them from the group" } },
         response: new Response(null, { status: 409 }),
@@ -170,7 +170,9 @@ describe("MembersDialog", () => {
       fireEvent.click(removeButton("Rui Diaz") as HTMLElement);
       fireEvent.click(screen.getByRole("button", { name: "Remove" }));
 
-      expect((await screen.findByRole("alert")).textContent).toContain("Settle up with this person before removing them");
+      expect((await screen.findByRole("alert")).textContent).toBe(
+        "You owe Rui Diaz ₱3,650.00. Settle up before removing them.",
+      );
       fireEvent.click(screen.getByRole("button", { name: "Settle up" }));
 
       expect(screen.getByTestId("search").textContent).toBe("?modal=settle");

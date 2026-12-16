@@ -5,13 +5,21 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useModalParam } from "@/hooks/useModalParam";
 import { useOnline } from "@/hooks/useOnline";
+import { formatPeso } from "@/lib/money";
 import { useRemoveMember } from "@/hooks/useRemoveMember";
 
 type Member = components["schemas"]["MemberResponse"];
-type Props = { groupId: string; groupName: string; member: Member; onClose: () => void };
+type Props = { groupId: string; groupName: string; member: Member; balanceWithMe: number; onClose: () => void };
+
+// Why removal is blocked; the server's rule is on their whole-group balance, so a zero balance with me can still be blocked
+function openBalanceMessage(name: string, balanceWithMe: number): string {
+  if (balanceWithMe > 0) return `${name} owes you ${formatPeso(balanceWithMe)}. Settle up before removing them.`;
+  if (balanceWithMe < 0) return `You owe ${name} ${formatPeso(-balanceWithMe)}. Settle up before removing them.`;
+  return `${name} still has an open balance with someone else in this group.`;
+}
 
 // Button-only confirmation, so it stays a centered dialog on mobile too (spec section 9)
-export function RemoveMemberDialog({ groupId, groupName, member, onClose }: Props) {
+export function RemoveMemberDialog({ groupId, groupName, member, balanceWithMe, onClose }: Props) {
   const removeMember = useRemoveMember(groupId);
   const { open } = useModalParam();
   const online = useOnline();
@@ -37,7 +45,7 @@ export function RemoveMemberDialog({ groupId, groupName, member, onClose }: Prop
         </DialogHeader>
         {removeMember.error && (
           <p role="alert" className="text-sm text-danger">
-            {saveErrorMessage(removeMember.error)}
+            {needsSettling ? openBalanceMessage(member.name, balanceWithMe) : saveErrorMessage(removeMember.error)}
           </p>
         )}
         {needsSettling && (

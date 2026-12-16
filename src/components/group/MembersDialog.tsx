@@ -129,7 +129,13 @@ function OpenMembersDialog({ groupId, groupName, createdBy, members, balances, m
       )}
       {leaving && <LeaveGroupDialog groupId={groupId} groupName={groupName} onClose={() => setLeaving(false)} />}
       {removing && (
-        <RemoveMemberDialog groupId={groupId} groupName={groupName} member={removing} onClose={() => setRemoving(null)} />
+        <RemoveMemberDialog
+          groupId={groupId}
+          groupName={groupName}
+          member={removing}
+          balanceWithMe={balances.find((b) => b.user_id === removing.user_id)?.balance_centavos ?? 0}
+          onClose={() => setRemoving(null)}
+        />
       )}
     </ResponsiveDialog>
   );
