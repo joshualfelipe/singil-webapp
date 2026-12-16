@@ -1,4 +1,3 @@
-import { Link } from "react-router";
 import { loadErrorMessage } from "@/api/errors";
 import { ErrorCard } from "@/components/ErrorCard";
 import { GroupCard } from "@/components/groups/GroupCard";
@@ -9,7 +8,6 @@ import { useAfterDelay } from "@/hooks/useAfterDelay";
 import { useMe } from "@/hooks/useMe";
 import { useModalParam } from "@/hooks/useModalParam";
 import { useSession } from "@/hooks/useSession";
-import { supabase } from "@/lib/supabase";
 
 function EmptyState() {
   return (
@@ -30,17 +28,8 @@ export default function GroupsPage() {
     <main className="mx-auto max-w-3xl p-4">
       <header className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Groups</h1>
-        <div className="flex gap-2">
-          <Button onClick={() => open("new-group")}>New group</Button>
-          <Button asChild variant="outline">
-            <Link to="/profile">Profile</Link>
-          </Button>
-          <Button variant="outline" onClick={() => supabase.auth.signOut()}>
-            Sign out
-          </Button>
-        </div>
+        <Button onClick={() => open("new-group")}>New group</Button>
       </header>
-      <p className="mb-4 text-sm text-muted-foreground">Signed in as {session?.user.email}</p>
       {showSkeleton && <GroupListSkeleton />}
       {me.isError && <ErrorCard onRetry={() => me.refetch()} message={loadErrorMessage(me.error)} />}
       {me.data?.groups.length === 0 && <EmptyState />}
