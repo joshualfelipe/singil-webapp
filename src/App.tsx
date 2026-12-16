@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { SessionProvider } from "@/components/SessionProvider";
 import { queryClient } from "@/lib/queryClient";
+import GroupPage from "@/pages/GroupPage";
 import GroupsPage from "@/pages/GroupsPage";
 import LoginPage from "@/pages/LoginPage";
 
@@ -15,6 +16,7 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/groups" element={<GroupsPage />} />
+              <Route path="/groups/:groupId" element={<GroupPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/groups" replace />} />
           </Routes>
