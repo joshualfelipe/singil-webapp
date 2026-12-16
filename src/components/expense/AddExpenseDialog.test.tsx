@@ -168,4 +168,25 @@ describe("AddExpenseDialog", () => {
     expect((screen.getByLabelText("Maya Kho shares") as HTMLInputElement).value).toBe("1");
     await waitFor(() => expect(saveButton().disabled).toBe(false));
   });
+
+  it("sends a trimmed note and blocks one over 500 characters", async () => {
+    post.mockResolvedValue({
+      data: { item: {}, overview: { members, my_net_centavos: 0 } },
+      response: new Response(null, { status: 201 }),
+    });
+    renderDialog();
+    fill("Description", "Taxi");
+    fill("Amount", "100");
+
+    fill("Note (optional)", "x".repeat(501));
+    expect(await screen.findByText("Use 500 characters or fewer")).toBeTruthy();
+    expect(saveButton().disabled).toBe(true);
+
+    fill("Note (optional)", "  Jonas Grill  ");
+    await waitFor(() => expect(saveButton().disabled).toBe(false));
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post.mock.calls[0][1].body.note).toBe("Jonas Grill");
+  });
 });

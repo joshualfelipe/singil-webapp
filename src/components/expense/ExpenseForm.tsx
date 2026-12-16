@@ -48,6 +48,27 @@ function AmountField({ form }: Pick<Props, "form">) {
   );
 }
 
+const NOTE_MAX = 500;
+
+function NoteField({ form }: Pick<Props, "form">) {
+  const length = form.watch("note").length;
+
+  return (
+    <Field label="Note (optional)" htmlFor="note" error={form.formState.errors.note?.message}>
+      <textarea
+        id="note"
+        rows={3}
+        className={`${FIELD_CLASS} h-auto py-2`}
+        aria-invalid={!!form.formState.errors.note}
+        {...form.register("note")}
+      />
+      <p className="mt-1 text-right text-xs text-muted-foreground">
+        {length}/{NOTE_MAX}
+      </p>
+    </Field>
+  );
+}
+
 export function ExpenseForm({ formId, form, members, meId, onSubmit, error }: Props) {
   const { register, formState } = form;
   const errors = formState.errors;
@@ -84,6 +105,7 @@ export function ExpenseForm({ formId, form, members, meId, onSubmit, error }: Pr
             <Input id="expense_date" type="date" className="h-12 text-base" {...register("expense_date")} />
           </Field>
         </div>
+        <NoteField form={form} />
       </section>
       <section>
         <h3 className="mb-1 text-[13px] font-semibold">Split</h3>
