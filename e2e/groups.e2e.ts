@@ -73,3 +73,11 @@ test("follows the dark system theme and the menu can override it", async ({ page
   await page.getByRole("menuitemradio", { name: "Light" }).click();
   await expect(html).not.toHaveClass(/dark/);
 });
+
+test("the login page is readable in the dark theme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/login");
+
+  await expect(page.getByText("Split bills, skip the math.")).toHaveCSS("color", "rgb(232, 236, 233)");
+  await page.screenshot({ path: `e2e/shots/login-dark-${test.info().project.name}.png` });
+});
