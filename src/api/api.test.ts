@@ -35,6 +35,10 @@ describe("loadErrorMessage", () => {
 });
 
 describe("saveErrorMessage", () => {
+  it("uses the spec wording when the person to remove is already gone", () => {
+    expect(saveErrorMessage(new ApiError(404, "MEMBER_NOT_FOUND", "not a member"))).toBe("This item no longer exists");
+  });
+
   it("uses the spec text for conflicts and the server message otherwise", () => {
     expect(saveErrorMessage(new ApiError(409, "CONFLICT", "stale"))).toBe("Someone just changed this. Reload to see the latest");
     expect(saveErrorMessage(new ApiError(403, "NOT_INVOLVED", "You are not part of this expense"))).toBe(

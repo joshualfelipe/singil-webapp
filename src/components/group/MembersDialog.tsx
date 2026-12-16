@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 import { saveErrorMessage } from "@/api/errors";
 import type { components } from "@/api/schema";
 import { Avatar } from "@/components/group/Avatar";
+import { RemoveMemberDialog } from "@/components/group/RemoveMemberDialog";
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,12 +14,16 @@ import { TONE_CLASS } from "@/lib/tone";
 
 type Members = components["schemas"]["MemberResponse"][];
 type Balances = components["schemas"]["PairwiseBalance"][];
-type Props = { groupId: string; members: Members; balances: Balances; meId: string };
+type Member = Members[number];
+type Props = { groupId: string; groupName: string; createdBy: string; members: Members; balances: Balances; meId: string };
 
 const FORM_ID = "add-member-form";
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+$/;
 
-function MemberRow({ member, balances, meId }: { member: Members[number]; balances: Balances; meId: string }) {
+type RowProps = { member: Member; balances: Balances; meId: string; canRemove: boolean; onRemove: (member: Member) => void };
+
+function MemberRow({ member, balances, meId, canRemove, onRemove }: RowProps) {
+  const online = useOnline();
   const isMe = member.user_id === meId;
   const balance = balances.find((b) => b.user_id === member.user_id);
   const described = describePairwise(balance?.balance_centavos ?? 0);
@@ -29,13 +34,27 @@ function MemberRow({ member, balances, meId }: { member: Members[number]; balanc
         <Avatar name={member.name} />
         {isMe ? `${member.name} (you)` : member.name}
       </span>
-      {!isMe && <span className={`text-sm font-semibold ${TONE_CLASS[described.tone]}`}>{described.label}</span>}
+      <span className="flex items-center gap-2">
+        {!isMe && <span className={`text-sm font-semibold ${TONE_CLASS[described.tone]}`}>{described.label}</span>}
+        {canRemove && !isMe && (
+          <Button
+            variant="ghost"
+            className="h-11 min-w-11 px-3 text-danger"
+            aria-label={`Remove ${member.name}`}
+            disabled={!online}
+            onClick={() => onRemove(member)}
+          >
+            Remove
+          </Button>
+        )}
+      </span>
     </li>
   );
 }
 
-function OpenMembersDialog({ groupId, members, balances, meId, onClose }: Props & { onClose: () => void }) {
+function OpenMembersDialog({ groupId, groupName, createdBy, members, balances, meId, onClose }: Props & { onClose: () => void }) {
   const [email, setEmail] = useState("");
+  const [removing, setRemoving] = useState<Member | null>(null);
   const addMember = useAddMember(groupId);
   const online = useOnline();
   const trimmed = email.trim();
@@ -91,9 +110,19 @@ function OpenMembersDialog({ groupId, members, balances, meId, onClose }: Props 
       </h3>
       <ul>
         {members.map((member) => (
-          <MemberRow key={member.user_id} member={member} balances={balances} meId={meId} />
+          <MemberRow
+            key={member.user_id}
+            member={member}
+            balances={balances}
+            meId={meId}
+            canRemove={meId === createdBy}
+            onRemove={setRemoving}
+          />
         ))}
       </ul>
+      {removing && (
+        <RemoveMemberDialog groupId={groupId} groupName={groupName} member={removing} onClose={() => setRemoving(null)} />
+      )}
     </ResponsiveDialog>
   );
 }

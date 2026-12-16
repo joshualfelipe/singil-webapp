@@ -80,7 +80,14 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
             suggested={data.suggested_payments}
             meId={meId}
           />
-          <MembersDialog groupId={groupId} members={data.members} balances={data.my_balances} meId={meId} />
+          <MembersDialog
+            groupId={groupId}
+            groupName={data.group.name}
+            createdBy={data.group.created_by}
+            members={data.members}
+            balances={data.my_balances}
+            meId={meId}
+          />
         </>
       )}
     </main>
