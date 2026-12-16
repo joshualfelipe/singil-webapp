@@ -1,8 +1,10 @@
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
+import { saveErrorMessage } from "@/api/errors";
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useOnline } from "@/hooks/useOnline";
 import { useModalParam } from "@/hooks/useModalParam";
 import { useRenameGroup } from "@/hooks/useRenameGroup";
 
@@ -14,8 +16,9 @@ type Props = { groupId: string; currentName: string };
 function OpenRenameDialog({ groupId, currentName, onClose }: Props & { onClose: () => void }) {
   const [name, setName] = useState(currentName);
   const renameGroup = useRenameGroup(groupId);
+  const online = useOnline();
   const trimmed = name.trim();
-  const canSave = trimmed !== "" && trimmed !== currentName && !renameGroup.isPending;
+  const canSave = trimmed !== "" && trimmed !== currentName && !renameGroup.isPending && online;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -54,7 +57,7 @@ function OpenRenameDialog({ groupId, currentName, onClose }: Props & { onClose: 
         />
         {renameGroup.error && (
           <p role="alert" className="mt-1 text-sm text-danger">
-            {renameGroup.error.message}
+            {saveErrorMessage(renameGroup.error)}
           </p>
         )}
       </form>

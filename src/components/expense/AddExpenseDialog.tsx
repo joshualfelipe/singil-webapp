@@ -4,8 +4,10 @@ import { ExpenseForm } from "@/components/expense/ExpenseForm";
 import { toExpenseRequest } from "@/components/expense/expenseSchema";
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { Button } from "@/components/ui/button";
+import { saveErrorMessage } from "@/api/errors";
 import { useCreateExpense } from "@/hooks/useCreateExpense";
 import { useExpenseForm } from "@/hooks/useExpenseForm";
+import { useOnline } from "@/hooks/useOnline";
 import { useModalParam } from "@/hooks/useModalParam";
 
 type Member = components["schemas"]["MemberResponse"];
@@ -16,6 +18,7 @@ const FORM_ID = "add-expense-form";
 function OpenAddExpenseDialog({ groupId, members, meId, onClose }: Props & { onClose: () => void }) {
   const form = useExpenseForm(members, meId);
   const createExpense = useCreateExpense(groupId);
+  const online = useOnline();
   const { isValid, isDirty } = form.formState;
 
   return (
@@ -26,7 +29,7 @@ function OpenAddExpenseDialog({ groupId, members, meId, onClose }: Props & { onC
       maxWidth={880}
       dirty={isDirty}
       footer={
-        <Button type="submit" form={FORM_ID} className="h-12 w-full min-[900px]:w-auto min-[900px]:px-8" disabled={!isValid || createExpense.isPending}>
+        <Button type="submit" form={FORM_ID} className="h-12 w-full min-[900px]:w-auto min-[900px]:px-8" disabled={!isValid || createExpense.isPending || !online}>
           Save expense
         </Button>
       }
@@ -36,7 +39,7 @@ function OpenAddExpenseDialog({ groupId, members, meId, onClose }: Props & { onC
         form={form}
         members={members}
         meId={meId}
-        error={createExpense.error?.message}
+        error={createExpense.error ? saveErrorMessage(createExpense.error) : undefined}
         onSubmit={(values) =>
           createExpense.mutate(toExpenseRequest(values), {
             onSuccess: () => {

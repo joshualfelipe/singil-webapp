@@ -1,8 +1,10 @@
 import { type FormEvent, useState } from "react";
+import { saveErrorMessage } from "@/api/errors";
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCreateGroup } from "@/hooks/useCreateGroup";
+import { useOnline } from "@/hooks/useOnline";
 import { useModalParam } from "@/hooks/useModalParam";
 
 const MAX_NAME_LENGTH = 80;
@@ -11,6 +13,7 @@ const FORM_ID = "new-group-form";
 function OpenNewGroupDialog({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState("");
   const createGroup = useCreateGroup();
+  const online = useOnline();
   const trimmed = name.trim();
 
   function submit(event: FormEvent) {
@@ -26,7 +29,7 @@ function OpenNewGroupDialog({ onClose }: { onClose: () => void }) {
       maxWidth={440}
       dirty={trimmed !== ""}
       footer={
-        <Button type="submit" form={FORM_ID} className="h-12 w-full" disabled={!trimmed || createGroup.isPending}>
+        <Button type="submit" form={FORM_ID} className="h-12 w-full" disabled={!trimmed || createGroup.isPending || !online}>
           Create group
         </Button>
       }
@@ -45,7 +48,7 @@ function OpenNewGroupDialog({ onClose }: { onClose: () => void }) {
         />
         {createGroup.error && (
           <p role="alert" className="mt-1 text-sm text-danger">
-            {createGroup.error.message}
+            {saveErrorMessage(createGroup.error)}
           </p>
         )}
       </form>

@@ -1,7 +1,10 @@
 import { toast } from "sonner";
+import { saveErrorMessage } from "@/api/errors";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useDeleteExpense, useRestoreExpense } from "@/hooks/useDeleteExpense";
+import { useOnline } from "@/hooks/useOnline";
+import { toastError } from "@/lib/notify";
 import { useModalParam } from "@/hooks/useModalParam";
 
 const UNDO_MS = 6000;
@@ -9,13 +12,14 @@ const UNDO_MS = 6000;
 function OpenDeleteDialog({ expenseId, onClose }: { expenseId: string; onClose: () => void }) {
   const deleteExpense = useDeleteExpense();
   const restoreExpense = useRestoreExpense();
+  const online = useOnline();
 
   // Undo runs after this dialog has closed, so it uses the promise: mutate() callbacks stop at unmount
   function undo() {
     restoreExpense
       .mutateAsync(expenseId)
       .then(() => toast.success("Expense restored"))
-      .catch(() => toast.error("Could not restore the expense. Try again"));
+      .catch((error) => toastError(error, undo));
   }
 
   function confirm() {
@@ -37,14 +41,14 @@ function OpenDeleteDialog({ expenseId, onClose }: { expenseId: string; onClose: 
         </DialogHeader>
         {deleteExpense.error && (
           <p role="alert" className="text-sm text-danger">
-            {deleteExpense.error.message}
+            {saveErrorMessage(deleteExpense.error)}
           </p>
         )}
         <DialogFooter>
           <Button variant="outline" className="h-11 px-5" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="destructive" className="h-11 px-5" disabled={deleteExpense.isPending} onClick={confirm}>
+          <Button variant="destructive" className="h-11 px-5" disabled={deleteExpense.isPending || !online} onClick={confirm}>
             Delete
           </Button>
         </DialogFooter>

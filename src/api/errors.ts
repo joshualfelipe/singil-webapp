@@ -43,10 +43,14 @@ const CODE_MESSAGES: Record<string, string> = {
   BALANCE_CHANGED: "The balance changed. Review the new amount",
 };
 
-// Wording for a failed save: spec text for known codes, otherwise the server's own message
+// Wording for a failed save: spec text for known codes, generic text for rate limits and server
+// errors, otherwise the server's own message (validation errors name the exact problem)
 export function saveErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) return CODE_MESSAGES[error.code] ?? error.message;
-  return DEFAULT_MESSAGE;
+  if (!(error instanceof ApiError)) return DEFAULT_MESSAGE;
+  if (CODE_MESSAGES[error.code]) return CODE_MESSAGES[error.code];
+  if (error.status === 429) return STATUS_MESSAGES[429];
+  if (error.status >= 500) return DEFAULT_MESSAGE;
+  return error.message;
 }
 
 export function isApiStatus(error: unknown, ...statuses: number[]): boolean {

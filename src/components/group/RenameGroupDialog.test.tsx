@@ -73,4 +73,14 @@ describe("RenameGroupDialog", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("You are not a member of this group");
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
+
+  it("cannot save while offline", () => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+    renderDialog();
+    fireEvent.change(screen.getByLabelText("Group name"), { target: { value: "Siargao Trip" } });
+
+    expect(saveButton().disabled).toBe(true);
+
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+  });
 });

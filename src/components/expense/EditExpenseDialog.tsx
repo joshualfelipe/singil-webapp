@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useExpense } from "@/hooks/useExpense";
 import { useExpenseForm } from "@/hooks/useExpenseForm";
 import { useModalParam } from "@/hooks/useModalParam";
+import { useOnline } from "@/hooks/useOnline";
 import { useUpdateExpense } from "@/hooks/useUpdateExpense";
 import { timeAgo } from "@/lib/dates";
 
@@ -24,6 +25,7 @@ type LoadedProps = Props & { expense: Expense; onClose: () => void; onDelete: ()
 function EditExpenseForm({ expense, members, meId, onClose, onDelete, onReload }: LoadedProps) {
   const form = useExpenseForm(members, meId, expenseToFormValues(expense, members));
   const updateExpense = useUpdateExpense(expense.id, expense.updated_at);
+  const online = useOnline();
   const { isValid, isDirty } = form.formState;
   const failed = updateExpense.error;
   const conflict = failed && saveErrorMessage(failed).startsWith("Someone just changed");
@@ -37,10 +39,10 @@ function EditExpenseForm({ expense, members, meId, onClose, onDelete, onReload }
       dirty={isDirty}
       footer={
         <div className="flex w-full items-center justify-between gap-2">
-          <Button type="button" variant="destructive" className="h-12 px-5" onClick={onDelete}>
+          <Button type="button" variant="destructive" className="h-12 px-5" disabled={!online} onClick={onDelete}>
             Delete
           </Button>
-          <Button type="submit" form={FORM_ID} className="h-12 px-8" disabled={!isValid || !isDirty || updateExpense.isPending}>
+          <Button type="submit" form={FORM_ID} className="h-12 px-8" disabled={!isValid || !isDirty || updateExpense.isPending || !online}>
             Save changes
           </Button>
         </div>

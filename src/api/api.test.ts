@@ -59,4 +59,10 @@ describe("withAuthToken", () => {
 
     expect(request.headers.get("Authorization")).toBe("Bearer abc");
   });
+
+  it("uses the generic text for rate limits, server errors and network failures", () => {
+    expect(saveErrorMessage(new ApiError(429, "RATE_LIMITED", "slow down"))).toBe("Too many requests. Try again in a moment");
+    expect(saveErrorMessage(new ApiError(500, "DATABASE_ERROR", "A database error occurred."))).toBe("Something went wrong. Try again");
+    expect(saveErrorMessage(new TypeError("Failed to fetch"))).toBe("Something went wrong. Try again");
+  });
 });
