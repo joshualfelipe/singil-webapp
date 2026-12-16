@@ -27,12 +27,14 @@ export default function JoinPage() {
   if (preview.isPending) return <LoadingScreen />;
   if (preview.isError) {
     return (
-      <main className="mx-auto max-w-md p-4">
-        <ErrorCard
-          message={saveErrorMessage(preview.error)}
-          actionLabel="Go back to dashboard"
-          onRetry={() => navigate("/groups")}
-        />
+      <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-md items-center justify-center p-4 text-center">
+        <div className="w-full">
+          <ErrorCard
+            message={saveErrorMessage(preview.error)}
+            actionLabel="Go back to dashboard"
+            onRetry={() => navigate("/groups")}
+          />
+        </div>
       </main>
     );
   }
@@ -40,8 +42,8 @@ export default function JoinPage() {
   const { group_name, member_count, already_member } = preview.data;
 
   return (
-    <main className="mx-auto grid max-w-md gap-4 p-4 pt-12">
-      <div className="rounded-card border border-line bg-card p-5">
+    <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-md items-center justify-center p-4 text-center">
+      <div className="w-full rounded-card border border-line bg-card p-5">
         <h1 className="text-xl font-semibold">
           {already_member
             ? `You’re already in “${group_name}”`
