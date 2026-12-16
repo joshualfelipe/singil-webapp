@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { parsePesoToCentavos, sanitizeAmount, type SplitType, splitStatus } from "@/lib/split";
 
 type Member = components["schemas"]["MemberResponse"];
-type Props = { members: Member[]; form: UseFormReturn<ExpenseFormValues> };
+type Props = { members: Member[]; meId: string; form: UseFormReturn<ExpenseFormValues> };
 
 const VALUE_UNIT: Record<SplitType, { prefix?: string; suffix?: string; label: string }> = {
   equal: { label: "" },
@@ -41,7 +41,7 @@ function ValueInput({ form, index, member, type }: { form: Props["form"]; index:
   );
 }
 
-export function SplitRows({ members, form }: Props) {
+export function SplitRows({ members, meId, form }: Props) {
   const [type, amount, rows] = useWatch({ control: form.control, name: ["split_type", "amount", "rows"] });
   const status = splitStatus(type, parsePesoToCentavos(amount) ?? 0, rows);
 
@@ -66,7 +66,7 @@ export function SplitRows({ members, form }: Props) {
                 {...form.register(`rows.${index}.included`)}
               />
               <Avatar name={member.name} />
-              <span>{member.name}</span>
+              <span>{member.user_id === meId ? `${member.name} (me)` : member.name}</span>
             </label>
             {type !== "equal" && rows[index]?.included && (
               <ValueInput form={form} index={index} member={member} type={type} />
