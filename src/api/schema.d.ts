@@ -193,6 +193,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/{group_id}/members/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Member */
+        delete: operations["remove_member_api_v1_groups__group_id__members__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/groups/{group_id}/settlements": {
         parameters: {
             query?: never;
@@ -273,6 +290,11 @@ export interface components {
             items: components["schemas"]["ActivityEntry"][];
             /** Next Cursor */
             next_cursor: string | null;
+            /**
+             * Former Members
+             * @default []
+             */
+            former_members: components["schemas"]["MemberResponse"][];
         };
         /** AddMemberRequest */
         AddMemberRequest: {
@@ -480,6 +502,11 @@ export interface components {
             group: components["schemas"]["GroupDetails"];
             /** Members */
             members: components["schemas"]["MemberResponse"][];
+            /**
+             * Former Members
+             * @default []
+             */
+            former_members: components["schemas"]["MemberResponse"][];
             /** My Net Centavos */
             my_net_centavos: number;
             /** My Balances */
@@ -554,6 +581,11 @@ export interface components {
             items: (components["schemas"]["ExpenseHistoryItem"] | components["schemas"]["SettlementHistoryItem"])[];
             /** Next Cursor */
             next_cursor: string | null;
+            /**
+             * Former Members
+             * @default []
+             */
+            former_members: components["schemas"]["MemberResponse"][];
         };
         /**
          * MeResponse
@@ -611,6 +643,11 @@ export interface components {
             item: components["schemas"]["GroupResponse"];
             overview: components["schemas"]["GroupOverviewResponse"];
         };
+        /** MutationResponse[RemoveMemberResult] */
+        MutationResponse_RemoveMemberResult_: {
+            item: components["schemas"]["RemoveMemberResult"];
+            overview: components["schemas"]["GroupOverviewResponse"];
+        };
         /** MutationResponse[SettlementResponse] */
         MutationResponse_SettlementResponse_: {
             item: components["schemas"]["SettlementResponse"];
@@ -644,6 +681,11 @@ export interface components {
             user_id: string;
             /** Value */
             value?: number | string | null;
+        };
+        /** RemoveMemberResult */
+        RemoveMemberResult: {
+            /** Message */
+            message: string;
         };
         /** RenameGroupRequest */
         RenameGroupRequest: {
@@ -1211,6 +1253,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MutationResponse_AddMemberResult_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_member_api_v1_groups__group_id__members__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResponse_RemoveMemberResult_"];
                 };
             };
             /** @description Validation Error */
