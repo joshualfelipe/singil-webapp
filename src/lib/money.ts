@@ -20,3 +20,10 @@ export function describePairwise(balanceCentavos: number): { label: string; tone
   if (balanceCentavos < 0) return { label: `you owe ${formatPeso(-balanceCentavos)}`, tone: "owe" };
   return { label: "settled up", tone: "settled" };
 }
+
+// Big "Your balance" line on the group screen
+export function describeHeadline(netCentavos: number): { label: string; tone: BalanceTone } {
+  if (netCentavos > 0) return { label: `You are owed ${formatPeso(netCentavos)}`, tone: "owed" };
+  if (netCentavos < 0) return { label: `You owe ${formatPeso(-netCentavos)}`, tone: "owe" };
+  return { label: "You’re all settled up", tone: "owed" };
+}

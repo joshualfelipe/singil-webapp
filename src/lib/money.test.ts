@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeBalance, describePairwise, formatPeso } from "./money";
+import { describeBalance, describeHeadline, describePairwise, formatPeso } from "./money";
 
 describe("formatPeso", () => {
   it("formats centavos as pesos", () => {
@@ -21,5 +21,13 @@ describe("describePairwise", () => {
     expect(describePairwise(17500)).toEqual({ label: "owes you ₱175.00", tone: "owed" });
     expect(describePairwise(-365000)).toEqual({ label: "you owe ₱3,650.00", tone: "owe" });
     expect(describePairwise(0)).toEqual({ label: "settled up", tone: "settled" });
+  });
+});
+
+describe("describeHeadline", () => {
+  it("words the big balance line", () => {
+    expect(describeHeadline(187500).label).toBe("You are owed ₱1,875.00");
+    expect(describeHeadline(-187500)).toEqual({ label: "You owe ₱1,875.00", tone: "owe" });
+    expect(describeHeadline(0).label).toBe("You’re all settled up");
   });
 });

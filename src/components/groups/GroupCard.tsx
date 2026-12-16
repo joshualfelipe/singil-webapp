@@ -1,13 +1,8 @@
 import type { components } from "@/api/schema";
-import { type BalanceTone, describeBalance } from "@/lib/money";
+import { describeBalance } from "@/lib/money";
+import { TONE_CLASS } from "@/lib/tone";
 
 type GroupSummary = components["schemas"]["GroupSummary"];
-
-const TONE_CLASS: Record<BalanceTone, string> = {
-  owed: "text-accent",
-  owe: "text-owe",
-  settled: "text-muted-foreground",
-};
 
 export function GroupCard({ group }: { group: GroupSummary }) {
   const balance = describeBalance(group.my_net_centavos);
