@@ -1,12 +1,14 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { groupOverviewKey } from "@/hooks/useGroupOverview";
 import { api } from "@/api/client";
-import { unwrap } from "@/api/errors";
+import { isApiCode, unwrap } from "@/api/errors";
 import type { components } from "@/api/schema";
 import { applyOverview } from "@/hooks/applyOverview";
 
-type PaymentBody = components["schemas"]["SettlementRequest"];
+type PaymentBody = components["schemas"]["SettlementRequest"] | components["schemas"]["SettleAllRequest"];
 
-// Record a payment between two members; returns {item, overview} like every mutation
+// Record a payment (or settle everything with one person); returns {item, overview} like every mutation.
+// A 409 BALANCE_CHANGED means the shown amount is stale: refetch so the modal shows the new one.
 export function useCreateSettlement(groupId: string) {
   const queryClient = useQueryClient();
 
@@ -14,6 +16,9 @@ export function useCreateSettlement(groupId: string) {
     mutationFn: async (body: PaymentBody) =>
       unwrap(await api.POST("/api/v1/groups/{group_id}/settlements", { params: { path: { group_id: groupId } }, body })),
     onSuccess: ({ overview }) => applyOverview(queryClient, groupId, overview),
+    onError: (error) => {
+      if (isApiCode(error, "BALANCE_CHANGED")) queryClient.invalidateQueries({ queryKey: groupOverviewKey(groupId) });
+    },
   });
 }
 

@@ -88,6 +88,7 @@ describe("SettleDialog", () => {
     });
     renderDialog();
     fireEvent.change(person(), { target: { value: "ana" } });
+    fireEvent.click(screen.getByLabelText("Custom amount"));
     expect(record().disabled).toBe(true);
     expect(screen.getByRole("button", { name: "You received" }).getAttribute("aria-pressed")).toBe("true");
 
@@ -106,6 +107,7 @@ describe("SettleDialog", () => {
   it("warns softly when the amount is more than what is owed but still allows it", () => {
     renderDialog();
     fireEvent.change(person(), { target: { value: "ana" } });
+    fireEvent.click(screen.getByLabelText("Custom amount"));
     fireEvent.change(screen.getByLabelText("Amount in pesos"), { target: { value: "500" } });
 
     expect(screen.getByRole("status").textContent).toContain("Ana Cruz only owes you ₱175.00");
@@ -121,5 +123,37 @@ describe("SettleDialog", () => {
     fireEvent.click(record());
 
     expect((await screen.findByRole("alert")).textContent).toContain("not part of this payment");
+  });
+
+  it("settles the whole balance with one person using the amount on screen", async () => {
+    post.mockResolvedValue({
+      data: { item: { id: "s3", group_id: "g1" }, overview: { members, my_net_centavos: 0 } },
+      response: new Response(null, { status: 200 }),
+    });
+    renderDialog();
+    fireEvent.change(person(), { target: { value: "ana" } });
+
+    expect(screen.getByLabelText("Settle all: Ana Cruz pays you ₱175.00")).toBeTruthy();
+    expect((screen.getByLabelText(/Settle all/) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(record());
+
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith("/api/v1/groups/{group_id}/settlements", {
+        params: { path: { group_id: "g1" } },
+        body: { with_user: "ana", settle_all: true, expected_amount_centavos: 17500 },
+      }),
+    );
+  });
+
+  it("asks the user to review the new amount when the balance changed", async () => {
+    post.mockResolvedValue({
+      error: { error: { code: "BALANCE_CHANGED", message: "The balance changed" } },
+      response: new Response(null, { status: 409 }),
+    });
+    renderDialog();
+    fireEvent.click(screen.getByLabelText(/Settle all/));
+    fireEvent.click(record());
+
+    expect((await screen.findByRole("alert")).textContent).toBe("The balance changed. Review the new amount");
   });
 });

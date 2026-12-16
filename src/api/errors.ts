@@ -53,6 +53,10 @@ export function saveErrorMessage(error: unknown): string {
   return error.message;
 }
 
+export function isApiCode(error: unknown, code: string): boolean {
+  return error instanceof ApiError && error.code === code;
+}
+
 export function isApiStatus(error: unknown, ...statuses: number[]): boolean {
   return error instanceof ApiError && statuses.includes(error.status);
 }

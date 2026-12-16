@@ -4,7 +4,7 @@ import { saveErrorMessage } from "@/api/errors";
 import type { components } from "@/api/schema";
 import { FIELD_CLASS, Field } from "@/components/expense/Field";
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
-import { AmountOptions, type AmountMode } from "@/components/settle/AmountOptions";
+import { AmountOptions } from "@/components/settle/AmountOptions";
 import { DirectionToggle } from "@/components/settle/DirectionToggle";
 import { Button } from "@/components/ui/button";
 import { useModalParam } from "@/hooks/useModalParam";
@@ -14,11 +14,15 @@ import { formatDate, todayInAppZone } from "@/lib/dates";
 import { formatPeso, describePairwise } from "@/lib/money";
 import { toastError } from "@/lib/notify";
 import {
+  allSuggestion,
+  type AmountMode,
   balanceWith,
+  defaultMode,
   type Direction,
   directionFromBalance,
   overpayWarning,
   paymentParties,
+  resolveSelection,
   suggestionFor,
 } from "@/lib/settle";
 import { parsePesoToCentavos } from "@/lib/split";
@@ -42,7 +46,9 @@ function defaultPerson(others: Members, balances: Balances): string {
 function OpenSettleDialog({ groupId, members, balances, suggested, meId, onClose }: Props & { onClose: () => void }) {
   const others = members.filter((m) => m.user_id !== meId);
   const [personId, setPersonId] = useState(() => defaultPerson(others, balances));
-  const [mode, setMode] = useState<AmountMode>("suggested");
+  const [chosen, setChosen] = useState<AmountMode>(() =>
+    defaultMode(suggestionFor(suggested, meId, personId), balanceWith(balances, personId)),
+  );
   const [direction, setDirection] = useState<Direction>(() => directionFromBalance(balanceWith(balances, personId)));
   const [amountText, setAmountText] = useState("");
   const [date, setDate] = useState(todayInAppZone);
@@ -53,17 +59,22 @@ function OpenSettleDialog({ groupId, members, balances, suggested, meId, onClose
   const person = others.find((m) => m.user_id === personId);
   const balance = balanceWith(balances, personId);
   const suggestion = suggestionFor(suggested, meId, personId);
-  const useSuggestion = mode === "suggested" && suggestion !== null;
-  const effectiveDirection = useSuggestion ? suggestion.direction : direction;
-  const amount = useSuggestion ? suggestion.amount : parsePesoToCentavos(amountText);
+  const selection = resolveSelection({
+    chosen,
+    suggestion,
+    balance,
+    customDirection: direction,
+    customAmount: parsePesoToCentavos(amountText),
+  });
+  const { mode, direction: effectiveDirection, amount } = selection;
   const warning = person && amount ? overpayWarning(effectiveDirection, balance, amount, person.name) : null;
   const canSave = !!person && !!amount && amount > 0 && !!date && !createSettlement.isPending && online;
 
   function choosePerson(id: string) {
-    const next = suggestionFor(suggested, meId, id);
+    const nextBalance = balanceWith(balances, id);
     setPersonId(id);
-    setMode(next ? "suggested" : "custom");
-    setDirection(directionFromBalance(balanceWith(balances, id)));
+    setChosen(defaultMode(suggestionFor(suggested, meId, id), nextBalance));
+    setDirection(directionFromBalance(nextBalance));
     setAmountText("");
   }
 
@@ -75,11 +86,16 @@ function OpenSettleDialog({ groupId, members, balances, suggested, meId, onClose
       .catch((error) => toastError(error, () => undo(settlementId)));
   }
 
+  // Settle all sends the amount on screen so the server can refuse (409) if the balance moved
+  function requestBody() {
+    if (mode === "all") return { with_user: personId, settle_all: true as const, expected_amount_centavos: amount! };
+    return { ...paymentParties(effectiveDirection, meId, personId), amount_centavos: amount!, settled_on: date };
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!canSave) return;
-    const body = { ...paymentParties(effectiveDirection, meId, personId), amount_centavos: amount, settled_on: date };
-    createSettlement.mutate(body, {
+    createSettlement.mutate(requestBody(), {
       onSuccess: ({ item }) => {
         toast("Payment recorded", { duration: UNDO_MS, action: { label: "Undo", onClick: () => undo(item.id) } });
         onClose();
@@ -104,7 +120,7 @@ function OpenSettleDialog({ groupId, members, balances, suggested, meId, onClose
         <p className="text-sm text-muted-foreground">Add people to this group before settling up.</p>
       ) : (
         <form id={FORM_ID} onSubmit={submit} className="grid gap-4">
-          <DirectionToggle value={effectiveDirection} disabled={useSuggestion} onChange={setDirection} />
+          <DirectionToggle value={effectiveDirection} disabled={mode !== "custom"} onChange={setDirection} />
           <Field label="Settle with" htmlFor="settle-person">
             <select id="settle-person" className={FIELD_CLASS} value={personId} onChange={(e) => choosePerson(e.target.value)}>
               {others.map((member) => (
@@ -116,7 +132,8 @@ function OpenSettleDialog({ groupId, members, balances, suggested, meId, onClose
           </Field>
           <AmountOptions
             mode={mode}
-            onModeChange={setMode}
+            onModeChange={setChosen}
+            allLabel={allLabel(balance, person?.name ?? "")}
             suggestionLabel={suggestion ? suggestionText(suggestion, person?.name ?? "") : null}
             amountText={amountText}
             onAmountChange={setAmountText}
@@ -144,6 +161,11 @@ function OpenSettleDialog({ groupId, members, balances, suggested, meId, onClose
       )}
     </ResponsiveDialog>
   );
+}
+
+function allLabel(balance: number, name: string): string | null {
+  const all = allSuggestion(balance);
+  return all ? suggestionText(all, name) : null;
 }
 
 function suggestionText(suggestion: { direction: Direction; amount: number }, name: string): string {

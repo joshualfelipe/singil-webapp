@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { balanceWith, directionFromBalance, overpayWarning, owedInDirection, paymentParties, suggestionFor } from "./settle";
+import {
+  allSuggestion,
+  balanceWith,
+  defaultMode,
+  directionFromBalance,
+  overpayWarning,
+  owedInDirection,
+  paymentParties,
+  resolveSelection,
+  suggestionFor,
+} from "./settle";
 
 const ME = "me";
 const ANA = "ana";
@@ -44,5 +54,37 @@ describe("settle helpers", () => {
     expect(overpayWarning("paid", 5000, 100, "Ana")).toBe("You don’t owe Ana anything right now.");
     expect(overpayWarning("received", 10000, 20000, "Ana")).toBe("Ana only owes you ₱100.00.");
     expect(overpayWarning("received", 0, 100, "Ana")).toBe("Ana doesn’t owe you anything right now.");
+  });
+});
+
+describe("settle-all selection", () => {
+  const suggestion = { direction: "paid" as const, amount: 50000 };
+  const base = { suggestion, balance: -365000, customDirection: "paid" as const, customAmount: null };
+
+  it("settle all is the whole balance, direction from its sign", () => {
+    expect(allSuggestion(-365000)).toEqual({ direction: "paid", amount: 365000 });
+    expect(allSuggestion(17500)).toEqual({ direction: "received", amount: 17500 });
+    expect(allSuggestion(0)).toBeNull();
+  });
+
+  it("uses what was chosen when it is available", () => {
+    expect(resolveSelection({ ...base, chosen: "suggested" })).toEqual({ mode: "suggested", direction: "paid", amount: 50000 });
+    expect(resolveSelection({ ...base, chosen: "all" })).toEqual({ mode: "all", direction: "paid", amount: 365000 });
+    expect(resolveSelection({ ...base, chosen: "custom", customAmount: 100 })).toEqual({
+      mode: "custom",
+      direction: "paid",
+      amount: 100,
+    });
+  });
+
+  it("falls back to settle all, then custom, when a choice is unavailable", () => {
+    expect(resolveSelection({ ...base, chosen: "suggested", suggestion: null }).mode).toBe("all");
+    expect(resolveSelection({ ...base, chosen: "all", balance: 0, suggestion: null }).mode).toBe("custom");
+  });
+
+  it("starts on the suggested payment, else settle all, else custom", () => {
+    expect(defaultMode(suggestion, -1)).toBe("suggested");
+    expect(defaultMode(null, -1)).toBe("all");
+    expect(defaultMode(null, 0)).toBe("custom");
   });
 });

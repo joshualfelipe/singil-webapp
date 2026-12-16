@@ -42,3 +42,41 @@ export function overpayWarning(direction: Direction, balance: number, amount: nu
   }
   return owed === 0 ? `${name} doesn’t owe you anything right now.` : `${name} only owes you ${formatPeso(owed)}.`;
 }
+
+export type AmountMode = "all" | "suggested" | "custom";
+export type Suggestion = { direction: Direction; amount: number };
+
+type SelectionInput = {
+  chosen: AmountMode;
+  suggestion: Suggestion | null;
+  balance: number;
+  customDirection: Direction;
+  customAmount: number | null;
+};
+
+// "all" settles the whole balance with this person; the server picks the direction from its sign
+export function allSuggestion(balance: number): Suggestion | null {
+  if (balance === 0) return null;
+  return { direction: directionFromBalance(balance), amount: Math.abs(balance) };
+}
+
+// The first mode that is available: what was chosen, else all, else custom
+export function resolveMode(chosen: AmountMode, suggestion: Suggestion | null, balance: number): AmountMode {
+  if (chosen === "suggested" && suggestion) return "suggested";
+  if (chosen !== "custom" && balance !== 0) return "all";
+  return "custom";
+}
+
+// What will be recorded: the mode in effect, its direction and its amount (null until valid)
+export function resolveSelection({ chosen, suggestion, balance, customDirection, customAmount }: SelectionInput) {
+  const mode = resolveMode(chosen, suggestion, balance);
+  if (mode === "suggested" && suggestion) return { mode, ...suggestion };
+  if (mode === "all") return { mode, ...allSuggestion(balance)! };
+  return { mode, direction: customDirection, amount: customAmount };
+}
+
+// The mode to start in: the suggested payment, else settle all, else custom
+export function defaultMode(suggestion: Suggestion | null, balance: number): AmountMode {
+  if (suggestion) return "suggested";
+  return balance !== 0 ? "all" : "custom";
+}
