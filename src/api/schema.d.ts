@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/{group_id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Group Overview */
+        get: operations["group_overview_api_v1_groups__group_id__overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -64,9 +81,52 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** GroupDetails */
+        GroupDetails: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * GroupOverviewResponse
+         * @description Everything the group screen shows, from one request (spec 7.1).
+         */
+        GroupOverviewResponse: {
+            group: components["schemas"]["GroupDetails"];
+            /** Members */
+            members: components["schemas"]["MemberResponse"][];
+            /** My Net Centavos */
+            my_net_centavos: number;
+            /** My Balances */
+            my_balances: components["schemas"]["PairwiseBalance"][];
+            /** Suggested Payments */
+            suggested_payments: components["schemas"]["SuggestedPayment"][];
+            /** History */
+            history: components["schemas"]["HistoryItem"][];
+            /** Settled Count */
+            settled_count: number;
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /**
          * GroupResponse
-         * @description TODO: POST /groups should return the group overview once it exists.
+         * @description TODO: POST /groups should return the group overview.
          */
         GroupResponse: {
             /**
@@ -117,6 +177,55 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
+         * HistoryItem
+         * @description One row of History, seen by someone involved in it. TODO: settlements join later.
+         */
+        HistoryItem: {
+            /**
+             * Type
+             * @constant
+             */
+            type: "expense";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Description */
+            description: string;
+            /** Amount Centavos */
+            amount_centavos: number;
+            /**
+             * Paid By
+             * Format: uuid
+             */
+            paid_by: string;
+            /**
+             * Expense Date
+             * Format: date
+             */
+            expense_date: string;
+            /**
+             * Split Type
+             * @enum {string}
+             */
+            split_type: "equal" | "exact" | "percent" | "shares";
+            /** Note */
+            note: string | null;
+            /** My Share Centavos */
+            my_share_centavos: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
          * MeResponse
          * @description GET /me: the profile plus my groups.
          */
@@ -151,6 +260,34 @@ export interface components {
             name: string;
             /** Avatar Url */
             avatar_url: string | null;
+        };
+        /**
+         * PairwiseBalance
+         * @description My running balance with one other member; positive means they owe me.
+         */
+        PairwiseBalance: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Balance Centavos */
+            balance_centavos: number;
+        };
+        /** SuggestedPayment */
+        SuggestedPayment: {
+            /**
+             * From User
+             * Format: uuid
+             */
+            from_user: string;
+            /**
+             * To User
+             * Format: uuid
+             */
+            to_user: string;
+            /** Amount Centavos */
+            amount_centavos: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -214,6 +351,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GroupResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    group_overview_api_v1_groups__group_id__overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupOverviewResponse"];
                 };
             };
             /** @description Validation Error */
