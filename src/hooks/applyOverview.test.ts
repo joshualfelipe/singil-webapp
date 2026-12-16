@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import type { components } from "@/api/schema";
-import { applyOverview } from "./applyOverview";
+import { applyCreatedGroup, applyOverview } from "./applyOverview";
 import { groupOverviewKey } from "./useGroupOverview";
 import { ME_KEY } from "./useMe";
 
@@ -41,5 +41,20 @@ describe("applyOverview", () => {
     applyOverview(client, "g1", overview);
 
     expect(client.getQueryData(ME_KEY)).toBeUndefined();
+  });
+});
+
+describe("applyCreatedGroup", () => {
+  it("puts the new group at the top of the list and caches its overview", () => {
+    const client = new QueryClient();
+    client.setQueryData(ME_KEY, { id: "u1", groups: [{ id: "g1", name: "Trip", member_count: 2, my_net_centavos: 0 }] });
+    const created = { id: "g2", name: "Flat" } as components["schemas"]["GroupResponse"];
+
+    applyCreatedGroup(client, created, { members: [{}], my_net_centavos: 0 } as Overview);
+
+    expect(client.getQueryData(groupOverviewKey("g2"))).toBeDefined();
+    const me = client.getQueryData<{ groups: { id: string; member_count: number }[] }>(ME_KEY);
+    expect(me?.groups.map((group) => group.id)).toEqual(["g2", "g1"]);
+    expect(me?.groups[0].member_count).toBe(1);
   });
 });

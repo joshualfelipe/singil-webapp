@@ -40,7 +40,10 @@ describe("NewGroupDialog", () => {
   });
 
   it("keeps Create disabled until a name is typed, then posts the trimmed name", async () => {
-    post.mockResolvedValue({ data: { id: "g1" }, response: new Response(null, { status: 201 }) });
+    post.mockResolvedValue({
+      data: { item: { id: "g1", name: "Boracay trip" }, overview: { members: [{}], my_net_centavos: 0 } },
+      response: new Response(null, { status: 201 }),
+    });
     renderDialog();
     const create = screen.getByRole("button", { name: "Create group" }) as HTMLButtonElement;
     expect(create.disabled).toBe(true);
