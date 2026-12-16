@@ -1,5 +1,7 @@
-import { NavLink, useNavigate } from "react-router";
+import { NavLink } from "react-router";
+import { NewGroupDialog } from "@/components/groups/NewGroupDialog";
 import { Button } from "@/components/ui/button";
+import { useModalParam } from "@/hooks/useModalParam";
 import { useMe } from "@/hooks/useMe";
 import { describeBalance } from "@/lib/money";
 import { TONE_CLASS } from "@/lib/tone";
@@ -7,7 +9,7 @@ import { TONE_CLASS } from "@/lib/tone";
 // Desktop only: jump between your groups without going back to the list
 export function GroupSidebar() {
   const { data: me } = useMe();
-  const navigate = useNavigate();
+  const { open } = useModalParam();
 
   return (
     <nav
@@ -33,9 +35,10 @@ export function GroupSidebar() {
           );
         })}
       </ul>
-      <Button variant="outline" className="mt-auto h-11" onClick={() => navigate("/groups?modal=new-group")}>
+      <Button variant="outline" className="mt-auto h-11" onClick={() => open("new-group")}>
         New group
       </Button>
+      <NewGroupDialog />
     </nav>
   );
 }
