@@ -38,6 +38,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/expenses/{expense_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Expense */
+        get: operations["get_expense_api_v1_expenses__expense_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Expense */
+        delete: operations["delete_expense_api_v1_expenses__expense_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Expense */
+        patch: operations["update_expense_api_v1_expenses__expense_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/expenses/{expense_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Expense */
+        post: operations["restore_expense_api_v1_expenses__expense_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/groups": {
         parameters: {
             query?: never;
@@ -70,6 +106,23 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{group_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename Group */
+        patch: operations["rename_group_api_v1_groups__group_id__patch"];
         trace?: never;
     };
     "/health": {
@@ -172,8 +225,43 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Deleted At */
+            deleted_at?: string | null;
             /** Splits */
             splits: components["schemas"]["SplitResponse"][];
+        };
+        /**
+         * ExpenseUpdateRequest
+         * @description Edit an expense. expected_updated_at is the updated_at the editor last saw (409 if stale).
+         *
+         *     A missing expense_date keeps the date it already has.
+         */
+        ExpenseUpdateRequest: {
+            /** Description */
+            description: string;
+            /** Amount Centavos */
+            amount_centavos: number;
+            /**
+             * Paid By
+             * Format: uuid
+             */
+            paid_by: string;
+            /** Expense Date */
+            expense_date?: string | null;
+            /**
+             * Split Type
+             * @enum {string}
+             */
+            split_type: "equal" | "exact" | "percent" | "shares";
+            /** Participants */
+            participants: components["schemas"]["Participant"][];
+            /** Note */
+            note?: string | null;
+            /**
+             * Expected Updated At
+             * Format: date-time
+             */
+            expected_updated_at: string;
         };
         /** GroupDetails */
         GroupDetails: {
@@ -220,7 +308,7 @@ export interface components {
         };
         /**
          * GroupResponse
-         * @description TODO: POST /groups should return the group overview.
+         * @description The group and its members; POST /groups returns it as the mutation item.
          */
         GroupResponse: {
             /**
@@ -360,6 +448,16 @@ export interface components {
             item: components["schemas"]["ExpenseResponse"];
             overview: components["schemas"]["GroupOverviewResponse"];
         };
+        /** MutationResponse[GroupDetails] */
+        MutationResponse_GroupDetails_: {
+            item: components["schemas"]["GroupDetails"];
+            overview: components["schemas"]["GroupOverviewResponse"];
+        };
+        /** MutationResponse[GroupResponse] */
+        MutationResponse_GroupResponse_: {
+            item: components["schemas"]["GroupResponse"];
+            overview: components["schemas"]["GroupOverviewResponse"];
+        };
         /**
          * PairwiseBalance
          * @description My running balance with one other member; positive means they owe me.
@@ -388,6 +486,11 @@ export interface components {
             user_id: string;
             /** Value */
             value?: number | string | null;
+        };
+        /** RenameGroupRequest */
+        RenameGroupRequest: {
+            /** Name */
+            name: string;
         };
         /** SplitResponse */
         SplitResponse: {
@@ -491,6 +594,134 @@ export interface operations {
             };
         };
     };
+    get_expense_api_v1_expenses__expense_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_expense_api_v1_expenses__expense_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResponse_ExpenseResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_expense_api_v1_expenses__expense_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResponse_ExpenseResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_expense_api_v1_expenses__expense_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResponse_ExpenseResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     create_group_api_v1_groups_post: {
         parameters: {
             query?: never;
@@ -510,7 +741,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GroupResponse"];
+                    "application/json": components["schemas"]["MutationResponse_GroupResponse_"];
                 };
             };
             /** @description Validation Error */
@@ -542,6 +773,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GroupOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_group_api_v1_groups__group_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameGroupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResponse_GroupDetails_"];
                 };
             };
             /** @description Validation Error */
