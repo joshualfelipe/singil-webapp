@@ -4,7 +4,8 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   return <section className={`rounded-card border border-line bg-card p-5 ${className}`}>{children}</section>;
 }
 
-const ROW = "flex items-center justify-between gap-3 border-t border-line py-3 first-of-type:mt-3";
+// Every second row gets a faint tint so the rows are easy to tell apart (light and dark)
+const ROW = "-mx-2 flex items-center justify-between gap-3 border-t border-line px-2 py-3 first-of-type:mt-3 even:bg-muted/60";
 
 export function Row({ children, onSelect }: { children: ReactNode; onSelect?: () => void }) {
   if (!onSelect) return <div className={ROW}>{children}</div>;
