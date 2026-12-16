@@ -31,7 +31,13 @@ afterEach(() => {
 });
 
 function LocationProbe() {
-  return <output data-testid="search">{useLocation().search}</output>;
+  const { pathname, search } = useLocation();
+  return (
+    <>
+      <output data-testid="search">{search}</output>
+      <output data-testid="path">{pathname}</output>
+    </>
+  );
 }
 
 function renderDialog(url = "/groups/g1?modal=members", meId = "me") {
@@ -104,7 +110,7 @@ describe("MembersDialog", () => {
     fireEvent.change(emailField(), { target: { value: "lea@example.com" } });
     fireEvent.click(addButton());
 
-    expect((await screen.findByRole("alert")).textContent).toContain("not a member");
+    expect((await screen.findByRole("alert")).textContent).toContain("not a member of this group");
   });
 
   describe("removing a member", () => {
@@ -187,6 +193,42 @@ describe("MembersDialog", () => {
       renderDialog();
 
       expect((removeButton("Ana Cruz") as HTMLButtonElement).disabled).toBe(true);
+    });
+  });
+
+  describe("leaving the group", () => {
+    const leaveButton = () => screen.queryByRole("button", { name: "Leave group" });
+
+    it("is offered to members who did not create the group, not to the creator", () => {
+      renderDialog("/groups/g1?modal=members", "ana");
+      expect(leaveButton()).toBeTruthy();
+
+      cleanup();
+      renderDialog();
+      expect(leaveButton()).toBeNull();
+    });
+
+    it("leaves on confirm and goes back to the groups list", async () => {
+      del.mockResolvedValue({ data: { item: { message: "You left the group." } }, response: new Response(null, { status: 200 }) });
+      renderDialog("/groups/g1?modal=members", "ana");
+      fireEvent.click(leaveButton() as HTMLElement);
+      fireEvent.click(screen.getAllByRole("button", { name: "Leave group" }).at(-1) as HTMLElement);
+
+      await waitFor(() => expect(screen.getByTestId("path").textContent).toBe("/groups"));
+      expect(del).toHaveBeenCalledWith("/api/v1/groups/{group_id}/members/me", { params: { path: { group_id: "g1" } } });
+    });
+
+    it("tells the user to settle up first when the balance is not zero", async () => {
+      del.mockResolvedValue({
+        error: { error: { code: "BALANCE_NOT_ZERO", message: "x" } },
+        response: new Response(null, { status: 409 }),
+      });
+      renderDialog("/groups/g1?modal=members", "ana");
+      fireEvent.click(leaveButton() as HTMLElement);
+      fireEvent.click(screen.getAllByRole("button", { name: "Leave group" }).at(-1) as HTMLElement);
+
+      expect((await screen.findByRole("alert")).textContent).toContain("Settle up first");
+      expect(screen.getByRole("button", { name: "Settle up" })).toBeTruthy();
     });
   });
 });
