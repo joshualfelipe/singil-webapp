@@ -44,7 +44,7 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
         ) : (
           <ErrorCard onRetry={() => overview.refetch()} message={loadErrorMessage(overview.error)} />
         ))}
-      {data && (
+      {data && !isGroupGone(overview.error) && (
         <>
           <GroupHeader
             group={data.group}

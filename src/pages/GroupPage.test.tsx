@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SessionContext } from "@/lib/session-context";
@@ -65,6 +65,7 @@ function renderPage() {
       </SessionContext.Provider>
     </QueryClientProvider>,
   );
+  return client;
 }
 
 describe("GroupPage", () => {
@@ -129,5 +130,22 @@ describe("GroupPage", () => {
     renderPage();
 
     expect(await screen.findByRole("button", { name: "Try again" })).toBeTruthy();
+  });
+
+  it("replaces the dashboard with the no-access screen when I am removed while it is open", async () => {
+    get.mockResolvedValueOnce(overview());
+    const client = renderPage();
+    expect(await screen.findByText("Boracay Trip")).toBeTruthy();
+
+    get.mockResolvedValue({
+      error: { error: { code: "NOT_A_MEMBER", message: "nope" } },
+      response: new Response(null, { status: 403 }),
+    });
+    await act(() => client.refetchQueries({ queryKey: ["group", "g1", "overview"] }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("You don’t have access to this group");
+    expect(screen.getByRole("link", { name: "Back to groups" })).toBeTruthy();
+    expect(screen.queryByText("Boracay Trip")).toBeNull();
+    expect(screen.queryByText("Seafood dinner")).toBeNull();
   });
 });
