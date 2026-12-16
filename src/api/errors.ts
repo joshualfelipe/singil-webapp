@@ -22,3 +22,18 @@ export function unwrap<T>(result: FetchResult<T>): T {
   if (result.data !== undefined) return result.data;
   throw toApiError(result.error, result.response.status);
 }
+
+const STATUS_MESSAGES: Record<number, string> = {
+  401: "Your session expired",
+  403: "You’re not a member of this group",
+  404: "This item no longer exists",
+  429: "Too many requests. Try again in a moment",
+};
+
+const DEFAULT_MESSAGE = "Something went wrong. Try again";
+
+// Wording for a failed load (spec section 9); falls back to the generic message
+export function loadErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) return STATUS_MESSAGES[error.status] ?? DEFAULT_MESSAGE;
+  return DEFAULT_MESSAGE;
+}

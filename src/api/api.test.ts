@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, unwrap } from "./errors";
+import { ApiError, loadErrorMessage, unwrap } from "./errors";
 
 describe("unwrap", () => {
   it("returns the data of a successful result", () => {
@@ -22,6 +22,15 @@ describe("unwrap", () => {
     const result = { error: undefined, response: new Response(null, { status: 500 }) };
 
     expect(() => unwrap(result)).toThrow("Something went wrong. Try again");
+  });
+});
+
+describe("loadErrorMessage", () => {
+  it("maps statuses to the spec wording and falls back to the generic message", () => {
+    expect(loadErrorMessage(new ApiError(403, "NOT_A_MEMBER", "x"))).toBe("You’re not a member of this group");
+    expect(loadErrorMessage(new ApiError(404, "NOT_FOUND", "x"))).toBe("This item no longer exists");
+    expect(loadErrorMessage(new ApiError(500, "INTERNAL", "x"))).toBe("Something went wrong. Try again");
+    expect(loadErrorMessage(new Error("network"))).toBe("Something went wrong. Try again");
   });
 });
 

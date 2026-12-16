@@ -1,3 +1,5 @@
+import { loadErrorMessage } from "@/api/errors";
+import { ErrorCard } from "@/components/ErrorCard";
 import { GroupCard } from "@/components/groups/GroupCard";
 import { GroupListSkeleton } from "@/components/groups/GroupListSkeleton";
 import { NewGroupDialog } from "@/components/groups/NewGroupDialog";
@@ -7,17 +9,6 @@ import { useMe } from "@/hooks/useMe";
 import { useModalParam } from "@/hooks/useModalParam";
 import { useSession } from "@/hooks/useSession";
 import { supabase } from "@/lib/supabase";
-
-function ErrorCard({ onRetry }: { onRetry: () => void }) {
-  return (
-    <div role="alert" className="rounded-card border border-line bg-card p-4">
-      <p className="mb-3 text-sm">Something went wrong. Try again</p>
-      <Button variant="outline" onClick={onRetry}>
-        Try again
-      </Button>
-    </div>
-  );
-}
 
 function EmptyState() {
   return (
@@ -47,7 +38,7 @@ export default function GroupsPage() {
       </header>
       <p className="mb-4 text-sm text-muted-foreground">Signed in as {session?.user.email}</p>
       {showSkeleton && <GroupListSkeleton />}
-      {me.isError && <ErrorCard onRetry={() => me.refetch()} />}
+      {me.isError && <ErrorCard onRetry={() => me.refetch()} message={loadErrorMessage(me.error)} />}
       {me.data?.groups.length === 0 && <EmptyState />}
       {me.data && me.data.groups.length > 0 && (
         <ul className="grid gap-3">
