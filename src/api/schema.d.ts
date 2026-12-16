@@ -152,7 +152,8 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete Group */
+        delete: operations["delete_group_api_v1_groups__group_id__delete"];
         options?: never;
         head?: never;
         /** Rename Group */
@@ -330,6 +331,18 @@ export interface components {
         CreateGroupRequest: {
             /** Name */
             name: string;
+        };
+        /**
+         * DeleteGroupResponse
+         * @description No overview: the group is gone for everyone.
+         */
+        DeleteGroupResponse: {
+            item: components["schemas"]["DeleteGroupResult"];
+        };
+        /** DeleteGroupResult */
+        DeleteGroupResult: {
+            /** Message */
+            message: string;
         };
         /** ExpenseHistoryItem */
         ExpenseHistoryItem: {
@@ -1192,6 +1205,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GroupOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_group_api_v1_groups__group_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteGroupResponse"];
                 };
             };
             /** @description Validation Error */
