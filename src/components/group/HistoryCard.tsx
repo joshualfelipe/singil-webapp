@@ -1,6 +1,7 @@
 import type { components } from "@/api/schema";
 import { Card, Row } from "@/components/group/Card";
 import { LoadMoreButton } from "@/components/group/LoadMoreButton";
+import { UndoPaymentButton } from "@/components/group/UndoPaymentButton";
 import { formatDate } from "@/lib/dates";
 import {
   describeExpense,
@@ -60,7 +61,7 @@ function SettlementRow({ item, members, meId, settled }: SettlementRowProps) {
         <p className={`whitespace-nowrap text-right text-sm font-semibold ${TONE_CLASS[payment.tone]}`}>
           {payment.label}
         </p>
-        {settled && <SettledBadge />}
+        {settled ? <SettledBadge /> : <UndoPaymentButton settlementId={item.id} />}
       </div>
     </Row>
   );
@@ -76,7 +77,7 @@ type RowsProps = {
   settled?: boolean;
 };
 
-// Payments are always read-only (undo is the toast right after recording)
+// Payments in the active History can be undone; Settled history is read-only
 export function HistoryRows({ items, members, meId, onSelect, settled = false }: RowsProps) {
   return items.map((item) =>
     isExpense(item) ? (
