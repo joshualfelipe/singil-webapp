@@ -1,5 +1,6 @@
 import { loadErrorMessage } from "@/api/errors";
 import { ErrorCard } from "@/components/ErrorCard";
+import { BalanceSummary } from "@/components/groups/BalanceSummary";
 import { GroupCard } from "@/components/groups/GroupCard";
 import { GroupListSkeleton } from "@/components/groups/GroupListSkeleton";
 import { NewGroupDialog } from "@/components/groups/NewGroupDialog";
@@ -33,6 +34,7 @@ export default function GroupsPage() {
       {showSkeleton && <GroupListSkeleton />}
       {me.isError && <ErrorCard onRetry={() => me.refetch()} message={loadErrorMessage(me.error)} />}
       {me.data?.groups.length === 0 && <EmptyState />}
+      {me.data && me.data.groups.length > 0 && <BalanceSummary groups={me.data.groups} />}
       {me.data && me.data.groups.length > 0 && (
         <ul className="grid gap-3">
           {me.data.groups.map((group) => (
