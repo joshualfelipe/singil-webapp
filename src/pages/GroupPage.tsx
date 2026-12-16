@@ -77,7 +77,6 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
             groupId={groupId}
             members={data.members}
             balances={data.my_balances}
-            suggested={data.suggested_payments}
             meId={meId}
           />
           <MembersDialog
