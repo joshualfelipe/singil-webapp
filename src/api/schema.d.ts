@@ -1064,7 +1064,9 @@ export interface operations {
     create_expense_api_v1_groups__group_id__expenses_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
             path: {
                 group_id: string;
             };
@@ -1227,7 +1229,9 @@ export interface operations {
     create_group_api_v1_groups_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1475,7 +1479,9 @@ export interface operations {
     create_settlement_api_v1_groups__group_id__settlements_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "idempotency-key"?: string | null;
+            };
             path: {
                 group_id: string;
             };
