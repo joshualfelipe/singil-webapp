@@ -161,6 +161,23 @@ export interface paths {
         patch: operations["rename_group_api_v1_groups__group_id__patch"];
         trace?: never;
     };
+    "/api/v1/groups/{group_id}/transfer-ownership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transfer Ownership */
+        post: operations["transfer_ownership_api_v1_groups__group_id__transfer_ownership_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -910,6 +927,14 @@ export interface components {
             /** Amount Centavos */
             amount_centavos: number;
         };
+        /** TransferOwnershipRequest */
+        TransferOwnershipRequest: {
+            /**
+             * New Owner Id
+             * Format: uuid
+             */
+            new_owner_id: string;
+        };
         /** UpdateProfileRequest */
         UpdateProfileRequest: {
             /** Name */
@@ -1335,6 +1360,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RenameGroupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResponse_GroupDetails_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transfer_ownership_api_v1_groups__group_id__transfer_ownership_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferOwnershipRequest"];
             };
         };
         responses: {

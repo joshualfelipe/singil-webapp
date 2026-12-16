@@ -4,6 +4,7 @@ import type { components } from "@/api/schema";
 import { Avatar } from "@/components/group/Avatar";
 import { LeaveGroupDialog } from "@/components/group/LeaveGroupDialog";
 import { RemoveMemberDialog } from "@/components/group/RemoveMemberDialog";
+import { TransferOwnershipDialog } from "@/components/group/TransferOwnershipDialog";
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +58,7 @@ function OpenMembersDialog({ groupId, groupName, createdBy, members, balances, m
   const [email, setEmail] = useState("");
   const [removing, setRemoving] = useState<Member | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [transferring, setTransferring] = useState(false);
   const addMember = useAddMember(groupId);
   const online = useOnline();
   const trimmed = email.trim();
@@ -126,6 +128,19 @@ function OpenMembersDialog({ groupId, groupName, createdBy, members, balances, m
         <Button variant="outline" className="mt-4 h-11 w-full text-danger" disabled={!online} onClick={() => setLeaving(true)}>
           Leave group
         </Button>
+      )}
+      {meId === createdBy && members.length > 1 && (
+        <Button variant="outline" className="mt-4 h-11 w-full" disabled={!online} onClick={() => setTransferring(true)}>
+          Transfer ownership
+        </Button>
+      )}
+      {transferring && (
+        <TransferOwnershipDialog
+          groupId={groupId}
+          groupName={groupName}
+          candidates={members.filter((member) => member.user_id !== meId)}
+          onClose={() => setTransferring(false)}
+        />
       )}
       {leaving && <LeaveGroupDialog groupId={groupId} groupName={groupName} onClose={() => setLeaving(false)} />}
       {removing && (

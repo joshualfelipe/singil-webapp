@@ -68,6 +68,8 @@ export function describeActivity(entry: Entry, members: Member[], meId: string):
       return { text: `${actor} removed ${String(before?.name ?? "a member")} from the group`, lines: [] };
     case "group.renamed":
       return { text: `${actor} renamed the group ${quote(before?.name)} → ${quote(after?.name)}`, lines: [] };
+    case "group.owner_changed":
+      return { text: `${actor} made ${String(after?.name ?? "someone")} the group owner`, lines: [] };
     default:
       return { text: `${actor} made a change`, lines: [] };
   }
