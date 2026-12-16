@@ -19,7 +19,9 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/groups" element={<GroupsPage />} />
-              <Route path="/groups/:groupId" element={<GroupPage />} />
+              <Route path="/groups/:groupId" element={<GroupPage tab="expenses" />} />
+              <Route path="/groups/:groupId/activity" element={<GroupPage tab="activity" />} />
+              <Route path="/groups/:groupId/settled" element={<GroupPage tab="settled" />} />
             </Route>
             <Route path="*" element={<Navigate to="/groups" replace />} />
           </Routes>

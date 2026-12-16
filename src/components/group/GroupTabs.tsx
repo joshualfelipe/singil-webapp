@@ -1,20 +1,27 @@
+import { NavLink } from "react-router";
+
 const TAB = "flex-1 border-b-2 px-4 py-3 text-center font-semibold min-[900px]:flex-none";
-const TAB_OFF = `${TAB} border-transparent text-muted-foreground opacity-60`;
+const TAB_OFF = `${TAB} border-transparent text-muted-foreground`;
 const TAB_ON = `${TAB} border-accent text-accent`;
 
-// Only Expenses is live; Activity and Settled arrive with their own screens
-export function GroupTabs({ settledCount }: { settledCount: number }) {
+type Props = { groupId: string; settledCount: number };
+
+// Expenses, Activity and Settled are routes of the group page (spec 9)
+export function GroupTabs({ groupId, settledCount }: Props) {
+  const base = `/groups/${groupId}`;
+  const className = ({ isActive }: { isActive: boolean }) => (isActive ? TAB_ON : TAB_OFF);
+
   return (
     <nav aria-label="Group sections" className="flex gap-1 border-b border-line">
-      <span aria-current="page" className={TAB_ON}>
+      <NavLink to={base} end className={className}>
         Expenses
-      </span>
-      <span aria-disabled="true" className={TAB_OFF}>
+      </NavLink>
+      <NavLink to={`${base}/activity`} className={className}>
         Activity
-      </span>
-      <span aria-disabled="true" className={TAB_OFF}>
+      </NavLink>
+      <NavLink to={`${base}/settled`} className={className}>
         Settled ({settledCount})
-      </span>
+      </NavLink>
     </nav>
   );
 }

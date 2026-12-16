@@ -1,5 +1,6 @@
 import type { components } from "@/api/schema";
 import { Card, Row } from "@/components/group/Card";
+import { LoadMoreButton } from "@/components/group/LoadMoreButton";
 import { formatDate } from "@/lib/dates";
 import {
   describeExpense,
@@ -14,9 +15,13 @@ import { TONE_CLASS } from "@/lib/tone";
 
 type Members = components["schemas"]["MemberResponse"][];
 
-type ExpenseRowProps = { item: ExpenseItem; members: Members; meId: string; onSelect: () => void };
+type ExpenseRowProps = { item: ExpenseItem; members: Members; meId: string; settled: boolean; onSelect?: () => void };
 
-function ExpenseRow({ item, members, meId, onSelect }: ExpenseRowProps) {
+function SettledBadge() {
+  return <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">Settled</span>;
+}
+
+function ExpenseRow({ item, members, meId, settled, onSelect }: ExpenseRowProps) {
   const effect = describeExpense(item, meId);
 
   return (
@@ -28,16 +33,19 @@ function ExpenseRow({ item, members, meId, onSelect }: ExpenseRowProps) {
         </p>
         {item.note && <p className="truncate text-sm italic text-muted-foreground">“{item.note}”</p>}
       </div>
-      <p className={`whitespace-nowrap text-right text-sm font-semibold ${TONE_CLASS[effect.tone]}`}>
-        {effect.label}
-      </p>
+      <div className="flex flex-col items-end gap-1">
+        <p className={`whitespace-nowrap text-right text-sm font-semibold ${TONE_CLASS[effect.tone]}`}>
+          {effect.label}
+        </p>
+        {settled && <SettledBadge />}
+      </div>
     </Row>
   );
 }
 
-type SettlementRowProps = { item: SettlementItem; members: Members; meId: string };
+type SettlementRowProps = { item: SettlementItem; members: Members; meId: string; settled: boolean };
 
-function SettlementRow({ item, members, meId }: SettlementRowProps) {
+function SettlementRow({ item, members, meId, settled }: SettlementRowProps) {
   const payment = describeSettlement(item, members, meId);
 
   return (
@@ -48,34 +56,53 @@ function SettlementRow({ item, members, meId }: SettlementRowProps) {
           {formatDate(item.settled_on)} · {payment.title}
         </p>
       </div>
-      <p className={`whitespace-nowrap text-right text-sm font-semibold ${TONE_CLASS[payment.tone]}`}>
-        {payment.label}
-      </p>
+      <div className="flex flex-col items-end gap-1">
+        <p className={`whitespace-nowrap text-right text-sm font-semibold ${TONE_CLASS[payment.tone]}`}>
+          {payment.label}
+        </p>
+        {settled && <SettledBadge />}
+      </div>
     </Row>
   );
 }
 
-type RowsProps = { items: HistoryItem[]; members: Members; meId: string; onSelect: (expenseId: string) => void };
+type RowsProps = {
+  items: HistoryItem[];
+  members: Members;
+  meId: string;
+  // Active History: expenses open the edit modal. Omit for read-only rows
+  onSelect?: (expenseId: string) => void;
+  // Settled history: rows carry a "Settled" badge
+  settled?: boolean;
+};
 
-// Expenses open the edit modal; payments are read-only (undo is the toast right after recording)
-export function HistoryRows({ items, members, meId, onSelect }: RowsProps) {
+// Payments are always read-only (undo is the toast right after recording)
+export function HistoryRows({ items, members, meId, onSelect, settled = false }: RowsProps) {
   return items.map((item) =>
     isExpense(item) ? (
-      <ExpenseRow key={item.id} item={item} members={members} meId={meId} onSelect={() => onSelect(item.id)} />
+      <ExpenseRow
+        key={item.id}
+        item={item}
+        members={members}
+        meId={meId}
+        settled={settled}
+        onSelect={onSelect && (() => onSelect(item.id))}
+      />
     ) : (
-      <SettlementRow key={item.id} item={item} members={members} meId={meId} />
+      <SettlementRow key={item.id} item={item} members={members} meId={meId} settled={settled} />
     ),
   );
 }
 
-type Props = RowsProps & { className?: string };
+type Props = RowsProps & { className?: string; hasMore?: boolean; loadingMore?: boolean; onLoadMore?: () => void };
 
-export function HistoryCard({ className, ...rows }: Props) {
+export function HistoryCard({ className, hasMore = false, loadingMore = false, onLoadMore, ...rows }: Props) {
   return (
     <Card className={className}>
       <h2 className="text-[17px] font-semibold">History</h2>
       <p className="text-sm text-muted-foreground">Only expenses and payments you are involved in</p>
       <HistoryRows {...rows} />
+      {hasMore && onLoadMore && <LoadMoreButton loading={loadingMore} onClick={onLoadMore} />}
     </Card>
   );
 }
