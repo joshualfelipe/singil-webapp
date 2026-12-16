@@ -3,6 +3,7 @@ import type { components } from "@/api/schema";
 import { ErrorCard } from "@/components/ErrorCard";
 import { Card, Row } from "@/components/group/Card";
 import { LoadMoreButton } from "@/components/group/LoadMoreButton";
+import { RowsSkeleton } from "@/components/group/RowsSkeleton";
 import { useActivity } from "@/hooks/useActivity";
 import { useAfterDelay } from "@/hooks/useAfterDelay";
 import { describeActivity } from "@/lib/activity";
@@ -43,7 +44,7 @@ export function ActivityCard({ groupId, members, meId }: { groupId: string; memb
     <Card>
       <h2 className="text-[17px] font-semibold">Activity</h2>
       <p className="text-sm text-muted-foreground">Everything that changed in this group, newest first</p>
-      {showSkeleton && <p className="mt-3 text-sm text-muted-foreground">Loading…</p>}
+      {showSkeleton && <RowsSkeleton label="Loading activity" />}
       {activity.data && entries.length === 0 && <p className="mt-3 text-sm text-muted-foreground">No activity yet.</p>}
       {entries.map((entry) => (
         <ActivityRow key={entry.id} entry={entry} members={people} meId={meId} />
