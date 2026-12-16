@@ -12,7 +12,7 @@ import { useCreateSettlement, useUndoSettlement } from "@/hooks/useSettlements";
 import { formatDate, todayInAppZone } from "@/lib/dates";
 import { formatPeso } from "@/lib/money";
 import { toastError } from "@/lib/notify";
-import { amountError, creditors } from "@/lib/settle";
+import { amountError, openBalances, paymentParties } from "@/lib/settle";
 import { centavosToInput, parsePesoToCentavos, sanitizeAmount } from "@/lib/split";
 
 type Members = components["schemas"]["MemberResponse"][];
@@ -23,26 +23,27 @@ const FORM_ID = "settle-form";
 const UNDO_MS = 6000;
 
 function OpenSettleDialog({ groupId, members, balances, meId, onClose }: Props & { onClose: () => void }) {
-  const owedList = creditors(
+  const openList = openBalances(
     members.filter((m) => m.user_id !== meId),
     balances,
   );
-  const [personId, setPersonId] = useState(owedList[0]?.member.user_id ?? "");
-  const [amountText, setAmountText] = useState(() => centavosToInput(owedList[0]?.owed ?? 0));
+  const [personId, setPersonId] = useState(openList[0]?.member.user_id ?? "");
+  const [amountText, setAmountText] = useState(() => centavosToInput(openList[0]?.owed ?? 0));
   const [date, setDate] = useState(todayInAppZone);
   const createSettlement = useCreateSettlement(groupId);
   const undoSettlement = useUndoSettlement();
   const online = useOnline();
 
-  const selected = owedList.find((c) => c.member.user_id === personId);
+  const selected = openList.find((c) => c.member.user_id === personId);
   const owed = selected?.owed ?? 0;
+  const direction = selected?.direction ?? "paid";
   const amount = parsePesoToCentavos(amountText);
   const error = amountError(amount, owed);
   const canSave = !!selected && !!amount && amount > 0 && !error && !!date && !createSettlement.isPending && online;
 
   function choosePerson(id: string) {
     setPersonId(id);
-    setAmountText(centavosToInput(owedList.find((c) => c.member.user_id === id)?.owed ?? 0));
+    setAmountText(centavosToInput(openList.find((c) => c.member.user_id === id)?.owed ?? 0));
   }
 
   // Undo runs after this dialog has closed, so it uses the promise: mutate() callbacks stop at unmount
@@ -53,10 +54,10 @@ function OpenSettleDialog({ groupId, members, balances, meId, onClose }: Props &
       .catch((err) => toastError(err, () => undo(settlementId)));
   }
 
-  // Paying everything uses settle-all with the amount on screen, so the server refuses (409) if the balance moved
+  // Settling everything uses settle-all (the server picks the direction) with the amount on screen, so the server refuses (409) if the balance moved
   function requestBody() {
     if (amount === owed) return { with_user: personId, settle_all: true as const, expected_amount_centavos: owed };
-    return { from_user: meId, to_user: personId, amount_centavos: amount!, settled_on: date };
+    return { ...paymentParties(direction, meId, personId), amount_centavos: amount!, settled_on: date };
   }
 
   function submit(event: FormEvent) {
@@ -83,20 +84,20 @@ function OpenSettleDialog({ groupId, members, balances, meId, onClose }: Props &
         </Button>
       }
     >
-      {owedList.length === 0 ? (
-        <p className="text-sm text-muted-foreground">You don’t owe anyone in this group.</p>
+      {openList.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nothing to settle. Everyone in this group is settled up with you.</p>
       ) : (
         <form id={FORM_ID} onSubmit={submit} className="grid gap-4">
-          <Field label="Who are you paying?" htmlFor="settle-person">
+          <Field label="Settle with" htmlFor="settle-person">
             <select id="settle-person" className={FIELD_CLASS} value={personId} onChange={(e) => choosePerson(e.target.value)}>
-              {owedList.map(({ member, owed: amountOwed }) => (
+              {openList.map(({ member, owed: open, direction: dir }) => (
                 <option key={member.user_id} value={member.user_id}>
-                  {member.name} · you owe {formatPeso(amountOwed)}
+                  {member.name} · {dir === "paid" ? "you owe" : "owes you"} {formatPeso(open)}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Amount you’re paying" htmlFor="settle-amount">
+          <Field label={direction === "paid" ? "Amount you’re paying" : "Amount you received"} htmlFor="settle-amount">
             <div className="relative">
               <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xl font-semibold text-muted-foreground">₱</span>
               <Input
@@ -109,7 +110,7 @@ function OpenSettleDialog({ groupId, members, balances, meId, onClose }: Props &
                 onChange={(event) => setAmountText(sanitizeAmount(event.target.value))}
               />
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">You owe {formatPeso(owed)} in total. Lower it to pay part of it.</p>
+            <p className="mt-1 text-xs text-muted-foreground">{direction === "paid" ? "You owe" : `${selected?.member.name} owes you`} {formatPeso(owed)} in total. Lower it for a partial payment.</p>
           </Field>
           <Field label="Date" htmlFor="settle-date">
             <input id="settle-date" type="date" className={FIELD_CLASS} value={date} onChange={(e) => setDate(e.target.value)} />
@@ -121,7 +122,7 @@ function OpenSettleDialog({ groupId, members, balances, meId, onClose }: Props &
           )}
           {selected && canSave && (
             <p className="rounded-lg bg-muted p-3 text-sm">
-              You pay {selected.member.name} {formatPeso(amount!)} on {formatDate(date)}
+              {direction === "paid" ? `You pay ${selected.member.name}` : `${selected.member.name} pays you`} {formatPeso(amount!)} on {formatDate(date)}
             </p>
           )}
           {createSettlement.error && (

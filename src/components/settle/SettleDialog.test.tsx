@@ -49,9 +49,9 @@ function renderDialog() {
 }
 
 const record = () => screen.getByRole("button", { name: "Record payment" }) as HTMLButtonElement;
-const person = () => screen.getByLabelText("Who are you paying?") as HTMLSelectElement;
+const person = () => screen.getByLabelText("Settle with") as HTMLSelectElement;
 
-const amount = () => screen.getByLabelText("Amount you’re paying") as HTMLInputElement;
+const amount = () => screen.getByLabelText(/^Amount you/) as HTMLInputElement;
 const ok = (id: string) => ({
   data: { item: { id, group_id: "g1" }, overview: { members, my_net_centavos: 0 } },
   response: new Response(null, { status: 200 }),
@@ -59,11 +59,12 @@ const ok = (id: string) => ({
 const URL = "/api/v1/groups/{group_id}/settlements";
 
 describe("SettleDialog", () => {
-  it("lists only people I owe and fills the biggest debt", () => {
+  it("lists people with an open balance either way and fills the biggest", () => {
     renderDialog();
 
     expect(Array.from(person().options).map((o) => o.textContent)).toEqual([
       "Rui Diaz · you owe ₱3,650.00",
+      "Ana Cruz · owes you ₱175.00",
       "Lea Tan · you owe ₱50.00",
     ]);
     expect(person().value).toBe("rui");
@@ -110,13 +111,44 @@ describe("SettleDialog", () => {
     );
   });
 
+  it("lets me record a payment I received, in full or in part", async () => {
+    post.mockResolvedValue(ok("s3"));
+    renderDialog();
+    fireEvent.change(person(), { target: { value: "ana" } });
+    expect(amount().value).toBe("175.00");
+    expect(screen.getByLabelText("Amount you received")).toBeTruthy();
+    fireEvent.change(amount(), { target: { value: "100" } });
+    fireEvent.click(record());
+
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(URL, {
+        params: { path: { group_id: "g1" } },
+        body: { from_user: "ana", to_user: ME, amount_centavos: 10000, settled_on: "2026-12-16" },
+      }),
+    );
+  });
+
+  it("settles a full received balance with settle-all", async () => {
+    post.mockResolvedValue(ok("s4"));
+    renderDialog();
+    fireEvent.change(person(), { target: { value: "ana" } });
+    fireEvent.click(record());
+
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(URL, {
+        params: { path: { group_id: "g1" } },
+        body: { with_user: "ana", settle_all: true, expected_amount_centavos: 17500 },
+      }),
+    );
+  });
+
   it("blocks an empty amount or one above what is owed", () => {
     renderDialog();
     fireEvent.change(amount(), { target: { value: "" } });
     expect(record().disabled).toBe(true);
 
     fireEvent.change(amount(), { target: { value: "3650.01" } });
-    expect(screen.getByRole("status").textContent).toBe("That is more than you owe.");
+    expect(screen.getByRole("status").textContent).toBe("That is more than the open balance.");
     expect(record().disabled).toBe(true);
   });
 
@@ -131,7 +163,7 @@ describe("SettleDialog", () => {
       </QueryClientProvider>,
     );
 
-    expect(screen.getByText("You don’t owe anyone in this group.")).toBeTruthy();
+    expect(screen.getByText("Nothing to settle. Everyone in this group is settled up with you.")).toBeTruthy();
   });
 
   it("shows the server error under the form", async () => {

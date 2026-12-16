@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountError, balanceWith, creditors, owedTo } from "./settle";
+import { amountError, balanceWith, openBalances, paymentParties } from "./settle";
 
 const balances = [
   { user_id: "ana", balance_centavos: 17500 },
@@ -14,20 +14,21 @@ describe("settle helpers", () => {
     expect(balanceWith(balances, "zed")).toBe(0);
   });
 
-  it("measures only what I owe, never negative", () => {
-    expect(owedTo(balances, "rui")).toBe(365000);
-    expect(owedTo(balances, "ana")).toBe(0);
-  });
-
-  it("lists only people I owe, the biggest debt first", () => {
-    expect(creditors(members, balances).map((c) => [c.member.user_id, c.owed])).toEqual([
-      ["rui", 365000],
-      ["lea", 5000],
+  it("lists people with an open balance either way, the biggest first", () => {
+    expect(openBalances(members, balances).map((c) => [c.member.user_id, c.owed, c.direction])).toEqual([
+      ["rui", 365000, "paid"],
+      ["ana", 17500, "received"],
+      ["lea", 5000, "paid"],
     ]);
   });
 
-  it("rejects an amount above what is owed", () => {
-    expect(amountError(365001, 365000)).toBe("That is more than you owe.");
+  it("maps a direction to from_user and to_user", () => {
+    expect(paymentParties("paid", "me", "ana")).toEqual({ from_user: "me", to_user: "ana" });
+    expect(paymentParties("received", "me", "ana")).toEqual({ from_user: "ana", to_user: "me" });
+  });
+
+  it("rejects an amount above the open balance", () => {
+    expect(amountError(365001, 365000)).toBe("That is more than the open balance.");
     expect(amountError(365000, 365000)).toBeNull();
     expect(amountError(null, 365000)).toBeNull();
   });
