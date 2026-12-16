@@ -3,7 +3,7 @@ import { Navigate } from "react-router";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
-import { AFTER_LOGIN_KEY } from "@/components/ProtectedRoute";
+import { AFTER_LOGIN_KEY } from "@/lib/afterLogin";
 import { SESSION_EXPIRED_KEY } from "@/lib/queryClient";
 import { supabase } from "@/lib/supabase";
 
