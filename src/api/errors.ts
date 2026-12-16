@@ -41,6 +41,7 @@ export function loadErrorMessage(error: unknown): string {
 const CODE_MESSAGES: Record<string, string> = {
   CONFLICT: "Someone just changed this. Reload to see the latest",
   BALANCE_CHANGED: "The balance changed. Review the new amount",
+  NOT_A_MEMBER: STATUS_MESSAGES[403],
   MEMBER_NOT_FOUND: STATUS_MESSAGES[404],
 };
 

@@ -107,7 +107,7 @@ describe("AddExpenseDialog", () => {
 
   it("shows the API error and stays open", async () => {
     post.mockResolvedValue({
-      error: { error: { code: "NOT_A_MEMBER", message: "You are not a member of this group" } },
+      error: { error: { code: "NOT_A_MEMBER", message: "You're not a member of this group" } },
       response: new Response(null, { status: 403 }),
     });
     renderDialog();
@@ -117,7 +117,7 @@ describe("AddExpenseDialog", () => {
 
     fireEvent.click(saveButton());
 
-    expect((await screen.findByRole("alert")).textContent).toBe("You are not a member of this group");
+    expect((await screen.findByRole("alert")).textContent).toBe("You’re not a member of this group");
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 

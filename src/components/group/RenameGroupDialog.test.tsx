@@ -62,7 +62,7 @@ describe("RenameGroupDialog", () => {
 
   it("shows the API error and stays open", async () => {
     patch.mockResolvedValue({
-      error: { error: { code: "NOT_A_MEMBER", message: "You are not a member of this group" } },
+      error: { error: { code: "NOT_A_MEMBER", message: "You're not a member of this group" } },
       response: new Response(null, { status: 403 }),
     });
     renderDialog();
@@ -70,7 +70,7 @@ describe("RenameGroupDialog", () => {
     fireEvent.change(screen.getByLabelText("Group name"), { target: { value: "New name" } });
     fireEvent.click(saveButton());
 
-    expect((await screen.findByRole("alert")).textContent).toBe("You are not a member of this group");
+    expect((await screen.findByRole("alert")).textContent).toBe("You’re not a member of this group");
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
