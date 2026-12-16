@@ -142,10 +142,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/{group_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Member */
+        post: operations["add_member_api_v1_groups__group_id__members_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddMemberRequest */
+        AddMemberRequest: {
+            /** Email */
+            email: string;
+        };
+        /**
+         * AddMemberResult
+         * @description The same message whether or not the email has an account (spec 8).
+         */
+        AddMemberResult: {
+            /** Message */
+            message: string;
+        };
         /** CreateGroupRequest */
         CreateGroupRequest: {
             /** Name */
@@ -442,6 +472,11 @@ export interface components {
             name: string;
             /** Avatar Url */
             avatar_url: string | null;
+        };
+        /** MutationResponse[AddMemberResult] */
+        MutationResponse_AddMemberResult_: {
+            item: components["schemas"]["AddMemberResult"];
+            overview: components["schemas"]["GroupOverviewResponse"];
         };
         /** MutationResponse[ExpenseResponse] */
         MutationResponse_ExpenseResponse_: {
@@ -837,6 +872,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    add_member_api_v1_groups__group_id__members_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddMemberRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResponse_AddMemberResult_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
