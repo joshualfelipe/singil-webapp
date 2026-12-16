@@ -48,7 +48,7 @@ function OpenDeleteDialog({ expenseId, onClose }: { expenseId: string; onClose: 
           <Button variant="outline" className="h-11 px-5" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="destructive" className="h-11 px-5" disabled={deleteExpense.isPending || !online} onClick={confirm}>
+          <Button variant="destructive" loading={deleteExpense.isPending} className="h-11 px-5" disabled={deleteExpense.isPending || !online} onClick={confirm}>
             Delete
           </Button>
         </DialogFooter>

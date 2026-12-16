@@ -5,11 +5,12 @@ import { useSession } from "@/hooks/useSession";
 import { SESSION_EXPIRED_KEY } from "@/lib/queryClient";
 import { supabase } from "@/lib/supabase";
 
-function signInWithGoogle() {
-  supabase.auth.signInWithOAuth({
+async function signInWithGoogle() {
+  const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: window.location.origin },
   });
+  return error;
 }
 
 // Reads and clears the flag set when an API call came back 401
@@ -33,6 +34,13 @@ function GoogleMark() {
 export default function LoginPage() {
   const { session, loading } = useSession();
   const [expired] = useState(takeSessionExpired);
+  const [redirecting, setRedirecting] = useState(false);
+
+  // The page leaves for Google on success, so the spinner stays until then
+  async function signIn() {
+    setRedirecting(true);
+    if (await signInWithGoogle()) setRedirecting(false);
+  }
 
   if (loading) return null;
   if (session) return <Navigate to="/groups" replace />;
@@ -53,10 +61,11 @@ export default function LoginPage() {
         <Button
           variant="outline"
           className="h-12 min-h-11 w-full gap-3 rounded-[10px] border-input bg-white text-base text-ink"
-          onClick={signInWithGoogle}
+          loading={redirecting}
+          onClick={signIn}
         >
-          <GoogleMark />
-          Continue with Google
+          {!redirecting && <GoogleMark />}
+          {redirecting ? "Opening Google…" : "Continue with Google"}
         </Button>
         <p className="mt-4 text-xs text-muted-foreground">
           Your account is created the first time you sign in. We only use your name, email and

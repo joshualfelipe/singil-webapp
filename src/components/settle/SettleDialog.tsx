@@ -81,7 +81,7 @@ function OpenSettleDialog({ groupId, members, balances, meId, withUser, onClose 
       maxWidth={480}
       dirty={createSettlement.isPending}
       footer={
-        <Button type="submit" form={FORM_ID} className="h-12 w-full" disabled={!canSave}>
+        <Button type="submit" form={FORM_ID} loading={createSettlement.isPending} className="h-12 w-full" disabled={!canSave}>
           Record payment
         </Button>
       }

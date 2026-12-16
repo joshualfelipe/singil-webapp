@@ -42,7 +42,7 @@ function EditExpenseForm({ expense, members, meId, onClose, onDelete, onReload }
           <Button type="button" variant="destructive" className="h-12 px-5" disabled={!online} onClick={onDelete}>
             Delete
           </Button>
-          <Button type="submit" form={FORM_ID} className="h-12 px-8" disabled={!isValid || !isDirty || updateExpense.isPending || !online}>
+          <Button type="submit" form={FORM_ID} loading={updateExpense.isPending} className="h-12 px-8" disabled={!isValid || !isDirty || updateExpense.isPending || !online}>
             Save changes
           </Button>
         </div>

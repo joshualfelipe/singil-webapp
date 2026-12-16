@@ -63,7 +63,7 @@ export function RemoveMemberDialog({ groupId, groupName, member, balanceWithMe, 
           <Button variant="outline" className="h-11 px-5" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="destructive" className="h-11 px-5" disabled={removeMember.isPending || !online} onClick={confirm}>
+          <Button variant="destructive" loading={removeMember.isPending} className="h-11 px-5" disabled={removeMember.isPending || !online} onClick={confirm}>
             Remove
           </Button>
         </DialogFooter>

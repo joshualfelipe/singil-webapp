@@ -29,7 +29,7 @@ function OpenAddExpenseDialog({ groupId, members, meId, onClose }: Props & { onC
       maxWidth={880}
       dirty={isDirty}
       footer={
-        <Button type="submit" form={FORM_ID} className="h-12 w-full min-[900px]:w-auto min-[900px]:px-8" disabled={!isValid || createExpense.isPending || !online}>
+        <Button type="submit" form={FORM_ID} loading={createExpense.isPending} className="h-12 w-full min-[900px]:w-auto min-[900px]:px-8" disabled={!isValid || createExpense.isPending || !online}>
           Save expense
         </Button>
       }

@@ -29,7 +29,7 @@ function OpenNewGroupDialog({ onClose }: { onClose: () => void }) {
       maxWidth={440}
       dirty={trimmed !== ""}
       footer={
-        <Button type="submit" form={FORM_ID} className="h-12 w-full" disabled={!trimmed || createGroup.isPending || !online}>
+        <Button type="submit" form={FORM_ID} loading={createGroup.isPending} className="h-12 w-full" disabled={!trimmed || createGroup.isPending || !online}>
           Create group
         </Button>
       }

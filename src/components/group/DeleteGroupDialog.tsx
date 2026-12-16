@@ -68,7 +68,7 @@ export function DeleteGroupDialog({ groupId, groupName, onClose }: Props) {
           <Button variant="outline" className="h-11 px-5" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="destructive" className="h-11 px-5" disabled={!canDelete} onClick={confirm}>
+          <Button variant="destructive" loading={deleteGroup.isPending} className="h-11 px-5" disabled={!canDelete} onClick={confirm}>
             Delete group
           </Button>
         </DialogFooter>

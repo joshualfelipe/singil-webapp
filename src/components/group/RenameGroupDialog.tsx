@@ -40,7 +40,7 @@ function OpenRenameDialog({ groupId, currentName, createdBy, meId, onClose }: Pr
       maxWidth={440}
       dirty={trimmed !== currentName}
       footer={
-        <Button type="submit" form={FORM_ID} className="h-12 w-full" disabled={!canSave}>
+        <Button type="submit" form={FORM_ID} loading={renameGroup.isPending} className="h-12 w-full" disabled={!canSave}>
           Save name
         </Button>
       }

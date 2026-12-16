@@ -53,7 +53,7 @@ export function LeaveGroupDialog({ groupId, groupName, onClose }: Props) {
           <Button variant="outline" className="h-11 px-5" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="destructive" className="h-11 px-5" disabled={leaveGroup.isPending || !online} onClick={confirm}>
+          <Button variant="destructive" loading={leaveGroup.isPending} className="h-11 px-5" disabled={leaveGroup.isPending || !online} onClick={confirm}>
             Leave group
           </Button>
         </DialogFooter>

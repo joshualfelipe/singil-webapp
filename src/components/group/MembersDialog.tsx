@@ -75,7 +75,7 @@ function OpenMembersDialog({ groupId, groupName, createdBy, members, balances, m
       maxWidth={520}
       dirty={trimmed !== ""}
       footer={
-        <Button type="submit" form={FORM_ID} className="h-12 w-full" disabled={!canAdd}>
+        <Button type="submit" form={FORM_ID} loading={addMember.isPending} className="h-12 w-full" disabled={!canAdd}>
           Add person
         </Button>
       }
