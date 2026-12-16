@@ -37,3 +37,14 @@ export function loadErrorMessage(error: unknown): string {
   if (error instanceof ApiError) return STATUS_MESSAGES[error.status] ?? DEFAULT_MESSAGE;
   return DEFAULT_MESSAGE;
 }
+
+const CODE_MESSAGES: Record<string, string> = {
+  CONFLICT: "Someone just changed this. Reload to see the latest",
+  BALANCE_CHANGED: "The balance changed. Review the new amount",
+};
+
+// Wording for a failed save: spec text for known codes, otherwise the server's own message
+export function saveErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) return CODE_MESSAGES[error.code] ?? error.message;
+  return DEFAULT_MESSAGE;
+}

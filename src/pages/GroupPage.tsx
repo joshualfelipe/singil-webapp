@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 import { loadErrorMessage } from "@/api/errors";
 import { AddExpenseDialog } from "@/components/expense/AddExpenseDialog";
+import { EditExpenseDialog } from "@/components/expense/EditExpenseDialog";
 import { ErrorCard } from "@/components/ErrorCard";
 import { BalanceCard } from "@/components/group/BalanceCard";
 import { EmptyHistoryCard } from "@/components/group/EmptyHistoryCard";
@@ -53,10 +54,17 @@ export default function GroupPage() {
             {data.history.length === 0 && data.settled_count === 0 ? (
               <EmptyHistoryCard onAddExpense={addExpense} className={HISTORY_COLUMN} />
             ) : (
-              <HistoryCard className={HISTORY_COLUMN} items={data.history} members={data.members} meId={meId} />
+              <HistoryCard
+                className={HISTORY_COLUMN}
+                items={data.history}
+                members={data.members}
+                meId={meId}
+                onSelect={(expenseId) => open("edit-expense", { expense: expenseId })}
+              />
             )}
           </div>
           <AddExpenseDialog groupId={groupId} members={data.members} meId={meId} />
+          <EditExpenseDialog members={data.members} meId={meId} />
           <RenameGroupDialog groupId={groupId} currentName={data.group.name} />
         </>
       )}

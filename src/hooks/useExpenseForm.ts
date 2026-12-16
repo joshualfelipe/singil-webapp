@@ -6,19 +6,23 @@ import { todayInAppZone } from "@/lib/dates";
 
 type Member = components["schemas"]["MemberResponse"];
 
-// Starts as an equal split between everyone, paid by me, dated today in Manila
-export function useExpenseForm(members: Member[], meId: string) {
+function emptyExpense(members: Member[], meId: string): ExpenseFormValues {
+  return {
+    description: "",
+    amount: "",
+    paid_by: meId,
+    expense_date: todayInAppZone(),
+    note: "",
+    split_type: "equal",
+    rows: members.map((member) => ({ user_id: member.user_id, included: true, value: "" })),
+  };
+}
+
+// New expenses start as an equal split between everyone, paid by me, dated today in Manila
+export function useExpenseForm(members: Member[], meId: string, initial?: ExpenseFormValues) {
   return useForm<ExpenseFormValues>({
     resolver: zodResolver(expenseSchema),
     mode: "onChange",
-    defaultValues: {
-      description: "",
-      amount: "",
-      paid_by: meId,
-      expense_date: todayInAppZone(),
-      note: "",
-      split_type: "equal",
-      rows: members.map((member) => ({ user_id: member.user_id, included: true, value: "" })),
-    },
+    defaultValues: initial ?? emptyExpense(members, meId),
   });
 }

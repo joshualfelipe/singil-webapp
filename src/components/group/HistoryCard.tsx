@@ -6,11 +6,13 @@ import { TONE_CLASS } from "@/lib/tone";
 
 type Members = components["schemas"]["MemberResponse"][];
 
-function HistoryRow({ item, members, meId }: { item: HistoryItem; members: Members; meId: string }) {
+type RowProps = { item: HistoryItem; members: Members; meId: string; onSelect: () => void };
+
+function HistoryRow({ item, members, meId, onSelect }: RowProps) {
   const effect = describeExpense(item, meId);
 
   return (
-    <Row>
+    <Row onSelect={onSelect}>
       <div className="min-w-0">
         <p className="font-semibold">{item.description}</p>
         <p className="text-sm text-muted-foreground">
@@ -25,15 +27,21 @@ function HistoryRow({ item, members, meId }: { item: HistoryItem; members: Membe
   );
 }
 
-type Props = { items: HistoryItem[]; members: Members; meId: string; className?: string };
+type Props = {
+  items: HistoryItem[];
+  members: Members;
+  meId: string;
+  onSelect: (expenseId: string) => void;
+  className?: string;
+};
 
-export function HistoryCard({ items, members, meId, className }: Props) {
+export function HistoryCard({ items, members, meId, onSelect, className }: Props) {
   return (
     <Card className={className}>
       <h2 className="text-[17px] font-semibold">History</h2>
       <p className="text-sm text-muted-foreground">Only expenses you are involved in</p>
       {items.map((item) => (
-        <HistoryRow key={item.id} item={item} members={members} meId={meId} />
+        <HistoryRow key={item.id} item={item} members={members} meId={meId} onSelect={() => onSelect(item.id)} />
       ))}
     </Card>
   );

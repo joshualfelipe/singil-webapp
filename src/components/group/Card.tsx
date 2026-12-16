@@ -4,6 +4,20 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   return <section className={`rounded-card border border-line bg-card p-5 ${className}`}>{children}</section>;
 }
 
-export function Row({ children }: { children: ReactNode }) {
-  return <div className="flex items-center justify-between gap-3 border-t border-line py-3 first-of-type:mt-3">{children}</div>;
+const ROW = "flex items-center justify-between gap-3 border-t border-line py-3 first-of-type:mt-3";
+
+export function Row({ children, onSelect }: { children: ReactNode; onSelect?: () => void }) {
+  if (!onSelect) return <div className={ROW}>{children}</div>;
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onSelect}
+      onKeyDown={(event) => (event.key === "Enter" || event.key === " ") && onSelect()}
+      className={`${ROW} cursor-pointer hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none`}
+    >
+      {children}
+    </div>
+  );
 }

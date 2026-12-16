@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, loadErrorMessage, unwrap } from "./errors";
+import { ApiError, loadErrorMessage, saveErrorMessage, unwrap } from "./errors";
 
 describe("unwrap", () => {
   it("returns the data of a successful result", () => {
@@ -31,6 +31,16 @@ describe("loadErrorMessage", () => {
     expect(loadErrorMessage(new ApiError(404, "NOT_FOUND", "x"))).toBe("This item no longer exists");
     expect(loadErrorMessage(new ApiError(500, "INTERNAL", "x"))).toBe("Something went wrong. Try again");
     expect(loadErrorMessage(new Error("network"))).toBe("Something went wrong. Try again");
+  });
+});
+
+describe("saveErrorMessage", () => {
+  it("uses the spec text for conflicts and the server message otherwise", () => {
+    expect(saveErrorMessage(new ApiError(409, "CONFLICT", "stale"))).toBe("Someone just changed this. Reload to see the latest");
+    expect(saveErrorMessage(new ApiError(403, "NOT_INVOLVED", "You are not part of this expense"))).toBe(
+      "You are not part of this expense",
+    );
+    expect(saveErrorMessage(new Error("network"))).toBe("Something went wrong. Try again");
   });
 });
 
