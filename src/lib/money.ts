@@ -13,3 +13,10 @@ export function describeBalance(netCentavos: number): { label: string; tone: Bal
   if (netCentavos < 0) return { label: `you owe ${formatPeso(-netCentavos)}`, tone: "owe" };
   return { label: "settled up", tone: "settled" };
 }
+
+// My running balance with one other member; positive means they owe me
+export function describePairwise(balanceCentavos: number): { label: string; tone: BalanceTone } {
+  if (balanceCentavos > 0) return { label: `owes you ${formatPeso(balanceCentavos)}`, tone: "owed" };
+  if (balanceCentavos < 0) return { label: `you owe ${formatPeso(-balanceCentavos)}`, tone: "owe" };
+  return { label: "settled up", tone: "settled" };
+}
