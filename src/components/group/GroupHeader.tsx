@@ -12,10 +12,11 @@ type Props = {
   updatedAt: number;
   onAddExpense: () => void;
   onMembers: () => void;
+  onSettle: () => void;
   onRename: () => void;
 };
 
-export function GroupHeader({ group, memberCount, updatedAt, onAddExpense, onMembers, onRename }: Props) {
+export function GroupHeader({ group, memberCount, updatedAt, onAddExpense, onMembers, onSettle, onRename }: Props) {
   const members = memberCount === 1 ? "1 member" : `${memberCount} members`;
 
   return (
@@ -42,7 +43,7 @@ export function GroupHeader({ group, memberCount, updatedAt, onAddExpense, onMem
         <p className="text-sm text-muted-foreground">{members} · PHP (₱)</p>
         <UpdatedLabel updatedAt={updatedAt} />
       </div>
-      <GroupActions onAddExpense={onAddExpense} onMembers={onMembers} className="hidden min-[900px]:flex" />
+      <GroupActions onAddExpense={onAddExpense} onMembers={onMembers} onSettle={onSettle} className="hidden min-[900px]:flex" />
     </header>
   );
 }

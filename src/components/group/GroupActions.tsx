@@ -1,12 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { useOnline } from "@/hooks/useOnline";
 
-const COMING_SOON = "Coming soon";
+type Props = { onAddExpense: () => void; onMembers: () => void; onSettle: () => void; withMembers?: boolean; className?: string };
 
-type Props = { onAddExpense: () => void; onMembers: () => void; withMembers?: boolean; className?: string };
-
-// Settle up arrives with its own screen
-export function GroupActions({ onAddExpense, onMembers, withMembers = true, className = "" }: Props) {
+export function GroupActions({ onAddExpense, onMembers, onSettle, withMembers = true, className = "" }: Props) {
   const online = useOnline();
 
   return (
@@ -16,7 +13,7 @@ export function GroupActions({ onAddExpense, onMembers, withMembers = true, clas
           Members
         </Button>
       )}
-      <Button variant="outline" className="h-11 px-4" disabled title={COMING_SOON}>
+      <Button variant="outline" className="h-11 px-4" onClick={onSettle}>
         Settle up
       </Button>
       <Button className="h-11 px-4" disabled={!online} onClick={onAddExpense}>

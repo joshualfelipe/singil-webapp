@@ -11,6 +11,7 @@ import { GroupActions } from "@/components/group/GroupActions";
 import { GroupHeader } from "@/components/group/GroupHeader";
 import { GroupSkeleton } from "@/components/group/GroupSkeleton";
 import { MembersDialog } from "@/components/group/MembersDialog";
+import { SettleDialog } from "@/components/settle/SettleDialog";
 import { GroupTabs } from "@/components/group/GroupTabs";
 import { HistoryCard } from "@/components/group/HistoryCard";
 import { PeopleCard } from "@/components/group/PeopleCard";
@@ -33,6 +34,7 @@ export default function GroupPage() {
   const meId = session?.user.id ?? "";
   const addExpense = () => open("add-expense");
   const openMembers = () => open("members");
+  const openSettle = () => open("settle");
 
   return (
     <main className="mx-auto grid max-w-6xl gap-4 p-4 min-[900px]:p-8">
@@ -51,13 +53,14 @@ export default function GroupPage() {
             updatedAt={overview.dataUpdatedAt}
             onAddExpense={addExpense}
             onMembers={openMembers}
+            onSettle={openSettle}
             onRename={() => open("rename")}
           />
           <GroupTabs settledCount={data.settled_count} />
           <div className="grid items-start gap-4 min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] min-[900px]:gap-6">
             <BalanceCard
               netCentavos={data.my_net_centavos}
-              actions={<GroupActions onAddExpense={addExpense} onMembers={openMembers} withMembers={false} className="mt-4 flex min-[900px]:hidden" />}
+              actions={<GroupActions onAddExpense={addExpense} onMembers={openMembers} onSettle={openSettle} withMembers={false} className="mt-4 flex min-[900px]:hidden" />}
             />
             <PeopleCard members={data.members} balances={data.my_balances} onAddPeople={openMembers} />
             {data.history.length === 0 && data.settled_count === 0 ? (
@@ -76,6 +79,13 @@ export default function GroupPage() {
           <EditExpenseDialog members={data.members} meId={meId} />
           <DeleteExpenseDialog />
           <RenameGroupDialog groupId={groupId} currentName={data.group.name} />
+          <SettleDialog
+            groupId={groupId}
+            members={data.members}
+            balances={data.my_balances}
+            suggested={data.suggested_payments}
+            meId={meId}
+          />
           <MembersDialog groupId={groupId} members={data.members} balances={data.my_balances} meId={meId} />
         </>
       )}
