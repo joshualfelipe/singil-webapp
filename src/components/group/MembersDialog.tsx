@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 import { saveErrorMessage } from "@/api/errors";
 import type { components } from "@/api/schema";
 import { Avatar } from "@/components/group/Avatar";
+import { DeleteGroupDialog } from "@/components/group/DeleteGroupDialog";
 import { LeaveGroupDialog } from "@/components/group/LeaveGroupDialog";
 import { RemoveMemberDialog } from "@/components/group/RemoveMemberDialog";
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
@@ -57,6 +58,7 @@ function OpenMembersDialog({ groupId, groupName, createdBy, members, balances, m
   const [email, setEmail] = useState("");
   const [removing, setRemoving] = useState<Member | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const addMember = useAddMember(groupId);
   const online = useOnline();
   const trimmed = email.trim();
@@ -122,11 +124,16 @@ function OpenMembersDialog({ groupId, groupName, createdBy, members, balances, m
           />
         ))}
       </ul>
-      {meId !== createdBy && (
+      {meId === createdBy ? (
+        <Button variant="outline" className="mt-4 h-11 w-full text-danger" disabled={!online} onClick={() => setDeleting(true)}>
+          Delete group
+        </Button>
+      ) : (
         <Button variant="outline" className="mt-4 h-11 w-full text-danger" disabled={!online} onClick={() => setLeaving(true)}>
           Leave group
         </Button>
       )}
+      {deleting && <DeleteGroupDialog groupId={groupId} groupName={groupName} onClose={() => setDeleting(false)} />}
       {leaving && <LeaveGroupDialog groupId={groupId} groupName={groupName} onClose={() => setLeaving(false)} />}
       {removing && (
         <RemoveMemberDialog
