@@ -1,5 +1,6 @@
 import { useParams } from "react-router";
 import { loadErrorMessage } from "@/api/errors";
+import { AddExpenseDialog } from "@/components/expense/AddExpenseDialog";
 import { ErrorCard } from "@/components/ErrorCard";
 import { BalanceCard } from "@/components/group/BalanceCard";
 import { EmptyHistoryCard } from "@/components/group/EmptyHistoryCard";
@@ -11,6 +12,7 @@ import { HistoryCard } from "@/components/group/HistoryCard";
 import { PeopleCard } from "@/components/group/PeopleCard";
 import { useAfterDelay } from "@/hooks/useAfterDelay";
 import { useGroupOverview } from "@/hooks/useGroupOverview";
+import { useModalParam } from "@/hooks/useModalParam";
 import { useSession } from "@/hooks/useSession";
 
 // Two columns from 900px: History on the left, balance and people on the right
@@ -20,9 +22,11 @@ export default function GroupPage() {
   const { groupId = "" } = useParams();
   const { session } = useSession();
   const overview = useGroupOverview(groupId);
+  const { open } = useModalParam();
   const showSkeleton = useAfterDelay(overview.isPending);
   const data = overview.data;
   const meId = session?.user.id ?? "";
+  const addExpense = () => open("add-expense");
 
   return (
     <main className="mx-auto grid max-w-6xl gap-4 p-4 min-[900px]:p-8">
@@ -32,20 +36,21 @@ export default function GroupPage() {
       )}
       {data && (
         <>
-          <GroupHeader group={data.group} memberCount={data.members.length} />
+          <GroupHeader group={data.group} memberCount={data.members.length} onAddExpense={addExpense} />
           <GroupTabs settledCount={data.settled_count} />
           <div className="grid items-start gap-4 min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] min-[900px]:gap-6">
             <BalanceCard
               netCentavos={data.my_net_centavos}
-              actions={<GroupActions className="mt-4 flex min-[900px]:hidden" />}
+              actions={<GroupActions onAddExpense={addExpense} withMembers={false} className="mt-4 flex min-[900px]:hidden" />}
             />
             <PeopleCard members={data.members} balances={data.my_balances} />
             {data.history.length === 0 && data.settled_count === 0 ? (
-              <EmptyHistoryCard className={HISTORY_COLUMN} />
+              <EmptyHistoryCard onAddExpense={addExpense} className={HISTORY_COLUMN} />
             ) : (
               <HistoryCard className={HISTORY_COLUMN} items={data.history} members={data.members} meId={meId} />
             )}
           </div>
+          <AddExpenseDialog groupId={groupId} members={data.members} meId={meId} />
         </>
       )}
     </main>

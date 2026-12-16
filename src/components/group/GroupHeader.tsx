@@ -5,7 +5,9 @@ import { GroupActions } from "@/components/group/GroupActions";
 
 type Group = components["schemas"]["GroupDetails"];
 
-export function GroupHeader({ group, memberCount }: { group: Group; memberCount: number }) {
+type Props = { group: Group; memberCount: number; onAddExpense: () => void };
+
+export function GroupHeader({ group, memberCount, onAddExpense }: Props) {
   const members = memberCount === 1 ? "1 member" : `${memberCount} members`;
 
   return (
@@ -21,7 +23,7 @@ export function GroupHeader({ group, memberCount }: { group: Group; memberCount:
         <h1 className="truncate text-xl font-semibold min-[900px]:text-[28px]">{group.name}</h1>
         <p className="text-sm text-muted-foreground">{members} · PHP (₱)</p>
       </div>
-      <GroupActions className="hidden min-[900px]:flex" />
+      <GroupActions onAddExpense={onAddExpense} className="hidden min-[900px]:flex" />
     </header>
   );
 }
