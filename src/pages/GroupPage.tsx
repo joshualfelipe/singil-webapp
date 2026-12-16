@@ -5,6 +5,7 @@ import { DeleteExpenseDialog } from "@/components/expense/DeleteExpenseDialog";
 import { EditExpenseDialog } from "@/components/expense/EditExpenseDialog";
 import { ErrorCard } from "@/components/ErrorCard";
 import { GroupAccessCard } from "@/components/GroupAccessCard";
+import { ActivityCard } from "@/components/group/ActivityCard";
 import { ExpensesTab } from "@/components/group/ExpensesTab";
 import { GroupHeader } from "@/components/group/GroupHeader";
 import { GroupSkeleton } from "@/components/group/GroupSkeleton";
@@ -66,6 +67,7 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
               onEditExpense={(expenseId) => open("edit-expense", { expense: expenseId })}
             />
           )}
+          {tab === "activity" && <ActivityCard groupId={groupId} members={data.members} meId={meId} />}
           {tab === "settled" && <SettledCard groupId={groupId} members={data.members} meId={meId} />}
           <AddExpenseDialog groupId={groupId} members={data.members} meId={meId} />
           <EditExpenseDialog members={data.members} meId={meId} />
