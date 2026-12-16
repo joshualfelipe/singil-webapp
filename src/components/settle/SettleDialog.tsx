@@ -22,13 +22,15 @@ type Props = { groupId: string; members: Members; balances: Balances; meId: stri
 const FORM_ID = "settle-form";
 const UNDO_MS = 6000;
 
-function OpenSettleDialog({ groupId, members, balances, meId, onClose }: Props & { onClose: () => void }) {
+function OpenSettleDialog({ groupId, members, balances, meId, withUser, onClose }: Props & { withUser: string | null; onClose: () => void }) {
   const openList = openBalances(
     members.filter((m) => m.user_id !== meId),
     balances,
   );
-  const [personId, setPersonId] = useState(openList[0]?.member.user_id ?? "");
-  const [amountText, setAmountText] = useState(() => centavosToInput(openList[0]?.owed ?? 0));
+  // ?with=<user> (from the Remove dialog) starts on that person, else the biggest balance
+  const first = openList.find((c) => c.member.user_id === withUser) ?? openList[0];
+  const [personId, setPersonId] = useState(first?.member.user_id ?? "");
+  const [amountText, setAmountText] = useState(() => centavosToInput(first?.owed ?? 0));
   const [date, setDate] = useState(todayInAppZone);
   const createSettlement = useCreateSettlement(groupId);
   const undoSettlement = useUndoSettlement();
@@ -137,8 +139,8 @@ function OpenSettleDialog({ groupId, members, balances, meId, onClose }: Props &
 }
 
 export function SettleDialog(props: Props) {
-  const { modal, close } = useModalParam();
+  const { modal, withUser, close } = useModalParam();
 
   // Mounted only while open, so the form starts fresh every time
-  return modal === "settle" ? <OpenSettleDialog {...props} onClose={close} /> : null;
+  return modal === "settle" ? <OpenSettleDialog {...props} withUser={withUser} onClose={close} /> : null;
 }

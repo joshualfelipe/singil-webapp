@@ -170,12 +170,10 @@ describe("MembersDialog", () => {
       fireEvent.click(removeButton("Rui Diaz") as HTMLElement);
       fireEvent.click(screen.getByRole("button", { name: "Remove" }));
 
-      expect((await screen.findByRole("alert")).textContent).toBe(
-        "You owe Rui Diaz ₱3,650.00. Settle up before removing them.",
-      );
+      expect((await screen.findByRole("alert")).textContent).toContain("You owe Rui Diaz ₱3,650.00. Settle up before removing them.");
       fireEvent.click(screen.getByRole("button", { name: "Settle up" }));
 
-      expect(screen.getByTestId("search").textContent).toBe("?modal=settle");
+      expect(screen.getByTestId("search").textContent).toBe("?modal=settle&with=rui");
     });
 
     it("uses the spec wording when the person is already gone", async () => {

@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { isApiCode, saveErrorMessage } from "@/api/errors";
+import { WarningBanner } from "@/components/WarningBanner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLeaveGroup } from "@/hooks/useLeaveGroup";
@@ -17,6 +18,12 @@ export function LeaveGroupDialog({ groupId, groupName, onClose }: Props) {
   const online = useOnline();
   const needsSettling = isApiCode(leaveGroup.error, "BALANCE_NOT_ZERO");
 
+  const settleLink = (
+    <Button variant="link" className="h-auto justify-start p-0 text-owe underline" onClick={() => open("settle")}>
+      Settle up
+    </Button>
+  );
+
   function confirm() {
     leaveGroup.mutate(undefined, {
       onSuccess: ({ item }) => {
@@ -28,20 +35,19 @@ export function LeaveGroupDialog({ groupId, groupName, onClose }: Props) {
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-w-[420px]" showCloseButton={false}>
+      <DialogContent className="max-w-[420px] gap-4" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold">Leave {groupName}?</DialogTitle>
           <DialogDescription>You will lose access. Someone can add you back later.</DialogDescription>
         </DialogHeader>
-        {leaveGroup.error && (
-          <p role="alert" className="text-sm text-danger">
-            {isApiCode(leaveGroup.error, "BALANCE_NOT_ZERO") ? "Settle up first. You can only leave at a zero balance." : saveErrorMessage(leaveGroup.error)}
-          </p>
-        )}
-        {needsSettling && (
-          <Button variant="link" className="h-11 justify-start px-0" onClick={() => open("settle")}>
-            Settle up
-          </Button>
+        {needsSettling ? (
+          <WarningBanner action={settleLink}>Settle up first. You can only leave at a zero balance.</WarningBanner>
+        ) : (
+          leaveGroup.error && (
+            <p role="alert" className="text-sm text-danger">
+              {saveErrorMessage(leaveGroup.error)}
+            </p>
+          )
         )}
         <DialogFooter>
           <Button variant="outline" className="h-11 px-5" onClick={onClose}>

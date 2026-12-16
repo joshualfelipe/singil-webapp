@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 import { isApiCode, saveErrorMessage } from "@/api/errors";
 import type { components } from "@/api/schema";
+import { WarningBanner } from "@/components/WarningBanner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useModalParam } from "@/hooks/useModalParam";
@@ -25,6 +26,12 @@ export function RemoveMemberDialog({ groupId, groupName, member, balanceWithMe, 
   const online = useOnline();
   const needsSettling = isApiCode(removeMember.error, "BALANCE_NOT_ZERO");
 
+  const settleLink = (
+    <Button variant="link" className="h-auto justify-start p-0 text-owe underline" onClick={() => open("settle", { with: member.user_id })}>
+      Settle up
+    </Button>
+  );
+
   function confirm() {
     removeMember.mutate(member.user_id, {
       onSuccess: ({ item }) => {
@@ -36,22 +43,21 @@ export function RemoveMemberDialog({ groupId, groupName, member, balanceWithMe, 
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="max-w-[420px]" showCloseButton={false}>
+      <DialogContent className="max-w-[420px] gap-4" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold">
             Remove {member.name} from {groupName}?
           </DialogTitle>
           <DialogDescription>They will lose access. You can add them back later.</DialogDescription>
         </DialogHeader>
-        {removeMember.error && (
-          <p role="alert" className="text-sm text-danger">
-            {needsSettling ? openBalanceMessage(member.name, balanceWithMe) : saveErrorMessage(removeMember.error)}
-          </p>
-        )}
-        {needsSettling && (
-          <Button variant="link" className="h-11 justify-start px-0" onClick={() => open("settle")}>
-            Settle up
-          </Button>
+        {needsSettling ? (
+          <WarningBanner action={balanceWithMe !== 0 ? settleLink : undefined}>{openBalanceMessage(member.name, balanceWithMe)}</WarningBanner>
+        ) : (
+          removeMember.error && (
+            <p role="alert" className="text-sm text-danger">
+              {saveErrorMessage(removeMember.error)}
+            </p>
+          )
         )}
         <DialogFooter>
           <Button variant="outline" className="h-11 px-5" onClick={onClose}>

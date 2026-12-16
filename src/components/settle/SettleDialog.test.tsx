@@ -37,11 +37,11 @@ afterEach(() => {
   toast.mockReset();
 });
 
-function renderDialog() {
+function renderDialog(url = "/groups/g1?modal=settle") {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/groups/g1?modal=settle"]}>
+      <MemoryRouter initialEntries={[url]}>
         <SettleDialog groupId="g1" members={members} balances={balances} meId={ME} />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -70,6 +70,13 @@ describe("SettleDialog", () => {
     expect(person().value).toBe("rui");
     expect(amount().value).toBe("3650.00");
     expect(screen.queryByText(/Custom|Suggested/)).toBeNull();
+  });
+
+  it("starts on the person named in ?with=", () => {
+    renderDialog("/groups/g1?modal=settle&with=lea");
+
+    expect(person().value).toBe("lea");
+    expect(amount().value).toBe("50.00");
   });
 
   it("fills the total owed when another person is picked", () => {
