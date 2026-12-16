@@ -154,3 +154,8 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Playwright
+e2e/shots
+test-results
+playwright-report
