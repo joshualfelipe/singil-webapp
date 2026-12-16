@@ -1,3 +1,21 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { SessionProvider } from "@/components/SessionProvider";
+import GroupsPage from "@/pages/GroupsPage";
+import LoginPage from "@/pages/LoginPage";
+
 export default function App() {
-  return <h1 className="p-6 text-2xl font-semibold text-accent">Singil</h1>;
+  return (
+    <SessionProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/groups" element={<GroupsPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/groups" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </SessionProvider>
+  );
 }
