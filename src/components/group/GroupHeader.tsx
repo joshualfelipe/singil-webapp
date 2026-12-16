@@ -2,12 +2,19 @@ import { ArrowLeft, Pencil } from "lucide-react";
 import { Link } from "react-router";
 import type { components } from "@/api/schema";
 import { GroupActions } from "@/components/group/GroupActions";
+import { UpdatedLabel } from "@/components/group/UpdatedLabel";
 
 type Group = components["schemas"]["GroupDetails"];
 
-type Props = { group: Group; memberCount: number; onAddExpense: () => void; onRename: () => void };
+type Props = {
+  group: Group;
+  memberCount: number;
+  updatedAt: number;
+  onAddExpense: () => void;
+  onRename: () => void;
+};
 
-export function GroupHeader({ group, memberCount, onAddExpense, onRename }: Props) {
+export function GroupHeader({ group, memberCount, updatedAt, onAddExpense, onRename }: Props) {
   const members = memberCount === 1 ? "1 member" : `${memberCount} members`;
 
   return (
@@ -32,6 +39,7 @@ export function GroupHeader({ group, memberCount, onAddExpense, onRename }: Prop
           </button>
         </div>
         <p className="text-sm text-muted-foreground">{members} · PHP (₱)</p>
+        <UpdatedLabel updatedAt={updatedAt} />
       </div>
       <GroupActions onAddExpense={onAddExpense} className="hidden min-[900px]:flex" />
     </header>

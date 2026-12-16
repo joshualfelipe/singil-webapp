@@ -74,7 +74,10 @@ describe("GroupPage", () => {
 
     expect(await screen.findByText("Boracay Trip")).toBeTruthy();
     expect(get).toHaveBeenCalledTimes(1);
-    expect(get).toHaveBeenCalledWith("/api/v1/groups/{group_id}/overview", { params: { path: { group_id: "g1" } } });
+    expect(get).toHaveBeenCalledWith("/api/v1/groups/{group_id}/overview", {
+      params: { path: { group_id: "g1" } },
+      cache: "no-cache",
+    });
     expect(screen.getByText("3 members · PHP (₱)")).toBeTruthy();
     expect(screen.getByText("You owe ₱1,875.00")).toBeTruthy();
     expect(screen.getByText("owes you ₱175.00")).toBeTruthy();

@@ -46,6 +46,7 @@ export default function GroupPage() {
           <GroupHeader
             group={data.group}
             memberCount={data.members.length}
+            updatedAt={overview.dataUpdatedAt}
             onAddExpense={addExpense}
             onRename={() => open("rename")}
           />
