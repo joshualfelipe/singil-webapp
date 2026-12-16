@@ -80,7 +80,7 @@ describe("AddExpenseDialog", () => {
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     const [path, options] = post.mock.calls[0];
     expect(path).toBe("/api/v1/groups/{group_id}/expenses");
-    expect(options.params).toEqual({ path: { group_id: "g1" } });
+    expect(options.params).toEqual({ path: { group_id: "g1" }, header: { "idempotency-key": expect.any(String) } });
     expect(options.body).toMatchObject({
       description: "Seafood dinner",
       amount_centavos: 640000,

@@ -52,7 +52,7 @@ describe("NewGroupDialog", () => {
     expect(create.disabled).toBe(false);
     fireEvent.click(create);
 
-    await waitFor(() => expect(post).toHaveBeenCalledWith("/api/v1/groups", { body: { name: "Boracay trip" } }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith("/api/v1/groups", { params: { header: { "idempotency-key": expect.any(String) } }, body: { name: "Boracay trip" } }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 

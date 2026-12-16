@@ -93,7 +93,7 @@ describe("SettleDialog", () => {
 
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith(URL, {
-        params: { path: { group_id: "g1" } },
+        params: { path: { group_id: "g1" }, header: { "idempotency-key": expect.any(String) } },
         body: { with_user: "rui", settle_all: true, expected_amount_centavos: 365000 },
       }),
     );
@@ -112,7 +112,7 @@ describe("SettleDialog", () => {
 
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith(URL, {
-        params: { path: { group_id: "g1" } },
+        params: { path: { group_id: "g1" }, header: { "idempotency-key": expect.any(String) } },
         body: { from_user: ME, to_user: "rui", amount_centavos: 100000, settled_on: "2026-12-16" },
       }),
     );
@@ -129,7 +129,7 @@ describe("SettleDialog", () => {
 
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith(URL, {
-        params: { path: { group_id: "g1" } },
+        params: { path: { group_id: "g1" }, header: { "idempotency-key": expect.any(String) } },
         body: { from_user: "ana", to_user: ME, amount_centavos: 10000, settled_on: "2026-12-16" },
       }),
     );
@@ -143,7 +143,7 @@ describe("SettleDialog", () => {
 
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith(URL, {
-        params: { path: { group_id: "g1" } },
+        params: { path: { group_id: "g1" }, header: { "idempotency-key": expect.any(String) } },
         body: { with_user: "ana", settle_all: true, expected_amount_centavos: 17500 },
       }),
     );
