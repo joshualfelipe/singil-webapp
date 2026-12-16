@@ -31,7 +31,7 @@ function MemberRow({ member, balances, meId, canRemove, onRemove }: RowProps) {
   const described = describePairwise(balance?.balance_centavos ?? 0);
 
   return (
-    <li className="-mx-2 flex items-center justify-between gap-3 border-t border-line px-2 py-3 even:bg-muted/60">
+    <li className="flex items-center justify-between gap-3 border-t border-line py-3">
       <span className="flex items-center gap-3">
         <Avatar name={member.name} />
         {isMe ? `${member.name} (you)` : member.name}

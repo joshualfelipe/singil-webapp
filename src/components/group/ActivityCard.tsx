@@ -17,7 +17,7 @@ function ActivityRow({ entry, members, meId }: { entry: Entry; members: Members;
   const { text, lines } = describeActivity(entry, members, meId);
 
   return (
-    <Row>
+    <Row striped>
       <div className="min-w-0">
         <p className="font-semibold">{text}</p>
         <p className="text-sm text-muted-foreground">{formatTimestamp(entry.created_at)}</p>

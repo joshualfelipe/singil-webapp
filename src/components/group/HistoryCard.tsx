@@ -27,7 +27,7 @@ function ExpenseRow({ item, members, meId, settled, onSelect }: ExpenseRowProps)
   const effect = describeExpense(item, meId);
 
   return (
-    <Row onSelect={onSelect}>
+    <Row striped onSelect={onSelect}>
       <div className="min-w-0">
         <p className="font-semibold">{item.description}</p>
         <p className="text-sm text-muted-foreground">
@@ -51,7 +51,7 @@ function SettlementRow({ item, members, meId, settled, onSelect }: SettlementRow
   const payment = describeSettlement(item, members, meId);
 
   return (
-    <Row onSelect={onSelect}>
+    <Row striped onSelect={onSelect}>
       <div className="min-w-0">
         <p className="font-semibold">Payment</p>
         <p className="text-sm text-muted-foreground">
