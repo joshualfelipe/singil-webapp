@@ -63,6 +63,7 @@ export function describeActivity(entry: Entry, members: Member[], meId: string):
     case "settlement.deleted":
       return { text: `${actor} undid a payment: ${settlementText(before, members, meId)}`, lines: [] };
     case "member.added":
+      if (after?.user_id === entry.actor) return { text: `${actor} joined the group`, lines: [] };
       return { text: `${actor} added ${String(after?.name ?? "a member")} to the group`, lines: [] };
     case "member.removed":
       return { text: `${actor} removed ${String(before?.name ?? "a member")} from the group`, lines: [] };

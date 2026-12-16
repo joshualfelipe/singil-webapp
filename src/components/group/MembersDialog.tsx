@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 import { saveErrorMessage } from "@/api/errors";
 import type { components } from "@/api/schema";
 import { Avatar } from "@/components/group/Avatar";
+import { InviteLinkSection } from "@/components/group/InviteLinkSection";
 import { LeaveGroupDialog } from "@/components/group/LeaveGroupDialog";
 import { RemoveMemberDialog } from "@/components/group/RemoveMemberDialog";
 import { TransferOwnershipDialog } from "@/components/group/TransferOwnershipDialog";
@@ -109,6 +110,7 @@ function OpenMembersDialog({ groupId, groupName, createdBy, members, balances, m
           </p>
         )}
       </form>
+      {meId === createdBy && <InviteLinkSection groupId={groupId} />}
       <h3 className="mt-6 text-[15px] font-semibold">
         People in this group ({members.length})
       </h3>
