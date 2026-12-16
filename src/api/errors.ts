@@ -34,7 +34,7 @@ const DEFAULT_MESSAGE = "Something went wrong. Try again";
 
 // Wording for a failed load (spec section 9); falls back to the generic message
 export function loadErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) return STATUS_MESSAGES[error.status] ?? DEFAULT_MESSAGE;
+  if (error instanceof ApiError) return CODE_MESSAGES[error.code] ?? STATUS_MESSAGES[error.status] ?? DEFAULT_MESSAGE;
   return DEFAULT_MESSAGE;
 }
 
@@ -43,6 +43,7 @@ const CODE_MESSAGES: Record<string, string> = {
   BALANCE_CHANGED: "The balance changed. Review the new amount",
   NOT_A_MEMBER: STATUS_MESSAGES[403],
   MEMBER_NOT_FOUND: STATUS_MESSAGES[404],
+  SCHEMA_MISMATCH: "The server’s database is out of date. Ask the admin to apply the latest migrations",
 };
 
 // Wording for a failed save: spec text for known codes, generic text for rate limits and server
