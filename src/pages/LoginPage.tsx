@@ -3,6 +3,7 @@ import { Navigate } from "react-router";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
+import { AFTER_LOGIN_KEY } from "@/components/ProtectedRoute";
 import { SESSION_EXPIRED_KEY } from "@/lib/queryClient";
 import { supabase } from "@/lib/supabase";
 
@@ -36,6 +37,10 @@ export default function LoginPage() {
   const { session, loading } = useSession();
   const [expired] = useState(takeSessionExpired);
   const [redirecting, setRedirecting] = useState(false);
+  const [invited] = useState(
+    () =>
+      sessionStorage.getItem(AFTER_LOGIN_KEY)?.startsWith("/join/") ?? false,
+  );
 
   // The page leaves for Google on success, so the spinner stays until then
   async function signIn() {
@@ -50,10 +55,20 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-[420px] rounded-card border border-line bg-card px-6 py-8 text-center">
         <h1 className="mb-1.5 text-[28px] font-semibold text-accent">Singil</h1>
-        <p className="text-lg font-semibold text-ink">Split bills, skip the math.</p>
+        <p className="text-lg font-semibold text-ink">
+          Split bills, skip the math.
+        </p>
         <p className="mt-2 mb-6 text-sm text-muted-foreground">
           Track shared expenses and see who owes whom.
         </p>
+        {invited && (
+          <p
+            role="status"
+            className="mb-4 rounded-[10px] bg-muted p-3 text-sm text-ink"
+          >
+            You’ve been invited to a group. Sign in to join it.
+          </p>
+        )}
         {expired && (
           <p role="alert" className="mb-4 text-sm text-owe">
             Your session expired
@@ -69,8 +84,8 @@ export default function LoginPage() {
           {redirecting ? "Opening Google…" : "Continue with Google"}
         </Button>
         <p className="mt-4 text-xs text-muted-foreground">
-          Your account is created the first time you sign in. We only use your name, email and
-          photo.
+          Your account is created the first time you sign in. We only use your
+          name, email and photo.
         </p>
       </div>
     </main>
