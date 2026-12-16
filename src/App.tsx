@@ -8,6 +8,7 @@ import { queryClient } from "@/lib/queryClient";
 import GroupPage from "@/pages/GroupPage";
 import GroupsPage from "@/pages/GroupsPage";
 import LoginPage from "@/pages/LoginPage";
+import ProfilePage from "@/pages/ProfilePage";
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/groups" element={<GroupsPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
               <Route path="/groups/:groupId" element={<GroupPage tab="expenses" />} />
               <Route path="/groups/:groupId/activity" element={<GroupPage tab="activity" />} />
               <Route path="/groups/:groupId/settled" element={<GroupPage tab="settled" />} />

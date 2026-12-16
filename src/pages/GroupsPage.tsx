@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { loadErrorMessage } from "@/api/errors";
 import { ErrorCard } from "@/components/ErrorCard";
 import { GroupCard } from "@/components/groups/GroupCard";
@@ -31,6 +32,9 @@ export default function GroupsPage() {
         <h1 className="text-2xl font-semibold">Groups</h1>
         <div className="flex gap-2">
           <Button onClick={() => open("new-group")}>New group</Button>
+          <Button asChild variant="outline">
+            <Link to="/profile">Profile</Link>
+          </Button>
           <Button variant="outline" onClick={() => supabase.auth.signOut()}>
             Sign out
           </Button>
