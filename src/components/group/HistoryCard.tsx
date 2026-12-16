@@ -1,7 +1,8 @@
 import type { components } from "@/api/schema";
 import { Card, Row } from "@/components/group/Card";
 import { LoadMoreButton } from "@/components/group/LoadMoreButton";
-import { UndoPaymentButton } from "@/components/group/UndoPaymentButton";
+import { PaymentDialog } from "@/components/group/PaymentDialog";
+import { useModalParam } from "@/hooks/useModalParam";
 import { formatDate } from "@/lib/dates";
 import {
   describeExpense,
@@ -44,13 +45,13 @@ function ExpenseRow({ item, members, meId, settled, onSelect }: ExpenseRowProps)
   );
 }
 
-type SettlementRowProps = { item: SettlementItem; members: Members; meId: string; settled: boolean };
+type SettlementRowProps = { item: SettlementItem; members: Members; meId: string; settled: boolean; onSelect?: () => void };
 
-function SettlementRow({ item, members, meId, settled }: SettlementRowProps) {
+function SettlementRow({ item, members, meId, settled, onSelect }: SettlementRowProps) {
   const payment = describeSettlement(item, members, meId);
 
   return (
-    <Row>
+    <Row onSelect={onSelect}>
       <div className="min-w-0">
         <p className="font-semibold">Payment</p>
         <p className="text-sm text-muted-foreground">
@@ -61,7 +62,7 @@ function SettlementRow({ item, members, meId, settled }: SettlementRowProps) {
         <p className={`whitespace-nowrap text-right text-sm font-semibold ${TONE_CLASS[payment.tone]}`}>
           {payment.label}
         </p>
-        {settled ? <SettledBadge /> : <UndoPaymentButton settlementId={item.id} />}
+        {settled && <SettledBadge />}
       </div>
     </Row>
   );
@@ -73,12 +74,14 @@ type RowsProps = {
   meId: string;
   // Active History: expenses open the edit modal. Omit for read-only rows
   onSelect?: (expenseId: string) => void;
+  // Active History: payments open a dialog where they can be undone
+  onSelectPayment?: (settlementId: string) => void;
   // Settled history: rows carry a "Settled" badge
   settled?: boolean;
 };
 
-// Payments in the active History can be undone; Settled history is read-only
-export function HistoryRows({ items, members, meId, onSelect, settled = false }: RowsProps) {
+// Payments in the active History open a dialog to undo them; Settled history is read-only
+export function HistoryRows({ items, members, meId, onSelect, onSelectPayment, settled = false }: RowsProps) {
   return items.map((item) =>
     isExpense(item) ? (
       <ExpenseRow
@@ -90,7 +93,14 @@ export function HistoryRows({ items, members, meId, onSelect, settled = false }:
         onSelect={onSelect && (() => onSelect(item.id))}
       />
     ) : (
-      <SettlementRow key={item.id} item={item} members={members} meId={meId} settled={settled} />
+      <SettlementRow
+        key={item.id}
+        item={item}
+        members={members}
+        meId={meId}
+        settled={settled}
+        onSelect={onSelectPayment && (() => onSelectPayment(item.id))}
+      />
     ),
   );
 }
@@ -98,12 +108,16 @@ export function HistoryRows({ items, members, meId, onSelect, settled = false }:
 type Props = RowsProps & { className?: string; hasMore?: boolean; loadingMore?: boolean; onLoadMore?: () => void };
 
 export function HistoryCard({ className, hasMore = false, loadingMore = false, onLoadMore, ...rows }: Props) {
+  const { modal, paymentId, open, close } = useModalParam();
+  const payment = modal === "payment" ? rows.items.find((item) => item.id === paymentId) : undefined;
+
   return (
     <Card className={className}>
       <h2 className="text-[17px] font-semibold">History</h2>
       <p className="text-sm text-muted-foreground">Only expenses and payments you are involved in</p>
-      <HistoryRows {...rows} />
+      <HistoryRows {...rows} onSelectPayment={(id) => open("payment", { payment: id })} />
       {hasMore && onLoadMore && <LoadMoreButton loading={loadingMore} onClick={onLoadMore} />}
+      {payment && !isExpense(payment) && <PaymentDialog item={payment} members={rows.members} meId={rows.meId} onClose={close} />}
     </Card>
   );
 }

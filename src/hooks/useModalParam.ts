@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router";
 
 // Modal state lives in the URL (?modal=add-expense&expense=<id>) so links work
-const MODAL_KEYS = ["modal", "expense", "with"];
+const MODAL_KEYS = ["modal", "expense", "with", "payment"];
 
 export function useModalParam() {
   const [params, setParams] = useSearchParams();
@@ -26,5 +26,5 @@ export function useModalParam() {
     );
   }
 
-  return { modal: params.get("modal"), expenseId: params.get("expense"), withUser: params.get("with"), open, close };
+  return { modal: params.get("modal"), expenseId: params.get("expense"), withUser: params.get("with"), paymentId: params.get("payment"), open, close };
 }
