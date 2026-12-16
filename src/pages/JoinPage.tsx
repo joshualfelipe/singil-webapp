@@ -30,6 +30,7 @@ export default function JoinPage() {
       <main className="mx-auto max-w-md p-4">
         <ErrorCard
           message={saveErrorMessage(preview.error)}
+          actionLabel="Go back to dashboard"
           onRetry={() => navigate("/groups")}
         />
       </main>

@@ -81,3 +81,17 @@ describe("JoinPage", () => {
     ).toBeTruthy();
   });
 });
+
+describe("JoinPage with a bad link", () => {
+  it("offers a way back to the dashboard", async () => {
+    get.mockResolvedValue({
+      error: { error: { code: "INVITE_NOT_FOUND", message: "x" } },
+      response: new Response(null, { status: 404 }),
+    });
+    renderPage();
+
+    expect(
+      await screen.findByRole("button", { name: "Go back to dashboard" }),
+    ).toBeTruthy();
+  });
+});
