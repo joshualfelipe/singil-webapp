@@ -70,6 +70,7 @@ test("follows the dark system theme and the menu can override it", async ({ page
   await page.screenshot({ path: `e2e/shots/groups-dark-${test.info().project.name}.png`, fullPage: true });
 
   await page.getByRole("button", { name: "Account menu" }).click();
+  await page.screenshot({ path: `e2e/shots/menu-dark-${test.info().project.name}.png` });
   await page.getByRole("menuitemradio", { name: "Light" }).click();
   await expect(html).not.toHaveClass(/dark/);
 });

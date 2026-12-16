@@ -1,4 +1,4 @@
-import { Check, LogOut, UserRound } from "lucide-react";
+import { LogOut, Monitor, Moon, Sun, UserRound } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { Link } from "react-router";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
@@ -10,11 +10,11 @@ import type { Theme } from "@/lib/theme";
 const ITEM_CLASS =
   "flex min-h-11 cursor-default items-center gap-3 rounded-lg px-3 text-sm outline-none select-none data-[highlighted]:bg-muted";
 
-const THEMES: { value: Theme; label: string }[] = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
+const THEMES = [
+  { value: "system", label: "System", Icon: Monitor },
+  { value: "light", label: "Light", Icon: Sun },
+  { value: "dark", label: "Dark", Icon: Moon },
+] as const;
 
 // The profile picture opens a small menu: Profile, Theme and Sign out
 export function UserMenu() {
@@ -49,17 +49,27 @@ export function UserMenu() {
             </Link>
           </DropdownMenu.Item>
           <DropdownMenu.Separator className="my-2 h-px bg-line" />
-          <DropdownMenu.Label className="px-3 pb-1 text-xs font-semibold text-muted-foreground">Theme</DropdownMenu.Label>
-          <DropdownMenu.RadioGroup value={theme} onValueChange={(value) => choose(value as Theme)}>
-            {THEMES.map(({ value, label }) => (
-              <DropdownMenu.RadioItem key={value} value={value} className={`${ITEM_CLASS} justify-between`}>
-                {label}
-                <DropdownMenu.ItemIndicator>
-                  <Check className="size-4" />
-                </DropdownMenu.ItemIndicator>
-              </DropdownMenu.RadioItem>
-            ))}
-          </DropdownMenu.RadioGroup>
+          <div className="flex min-h-11 items-center justify-between px-3">
+            <DropdownMenu.Label className="text-sm">Theme</DropdownMenu.Label>
+            <DropdownMenu.RadioGroup
+              value={theme}
+              onValueChange={(value) => choose(value as Theme)}
+              className="flex gap-1 rounded-full bg-muted p-1"
+            >
+              {THEMES.map(({ value, label, Icon }) => (
+                <DropdownMenu.RadioItem
+                  key={value}
+                  value={value}
+                  aria-label={label}
+                  title={label}
+                  onSelect={(event) => event.preventDefault()}
+                  className="flex size-9 cursor-default items-center justify-center rounded-full text-muted-foreground outline-none data-[highlighted]:text-foreground data-[state=checked]:bg-card data-[state=checked]:text-foreground data-[state=checked]:shadow-sm"
+                >
+                  <Icon className="size-4" />
+                </DropdownMenu.RadioItem>
+              ))}
+            </DropdownMenu.RadioGroup>
+          </div>
           <DropdownMenu.Separator className="my-2 h-px bg-line" />
           <DropdownMenu.Item className={ITEM_CLASS} onSelect={() => supabase.auth.signOut()}>
             <LogOut className="size-4" />
