@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Singil</title>
     <script src="/theme-init.js"></script>
+    <!-- Page colour before the stylesheet loads, so a dark theme never flashes white -->
+    <style>
+      html { background: #f6f7f4; color-scheme: light; }
+      html.dark { background: #0f1311; color-scheme: dark; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

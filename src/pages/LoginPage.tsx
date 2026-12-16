@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Navigate } from "react-router";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
 import { SESSION_EXPIRED_KEY } from "@/lib/queryClient";
@@ -42,7 +43,7 @@ export default function LoginPage() {
     if (await signInWithGoogle()) setRedirecting(false);
   }
 
-  if (loading) return null;
+  if (loading) return <LoadingScreen />;
   if (session) return <Navigate to="/groups" replace />;
 
   return (
