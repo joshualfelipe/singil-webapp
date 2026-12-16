@@ -48,3 +48,17 @@ export function saveErrorMessage(error: unknown): string {
   if (error instanceof ApiError) return CODE_MESSAGES[error.code] ?? error.message;
   return DEFAULT_MESSAGE;
 }
+
+export function isApiStatus(error: unknown, ...statuses: number[]): boolean {
+  return error instanceof ApiError && statuses.includes(error.status);
+}
+
+// Errors where trying the same request again can never help (4xx except rate limiting)
+export function isClientError(error: unknown): boolean {
+  return error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 429;
+}
+
+// True when the user cannot see this group (forbidden or deleted), so retrying is pointless
+export function isGroupGone(error: unknown): boolean {
+  return isApiStatus(error, 403, 404);
+}

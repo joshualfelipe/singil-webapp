@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Navigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
+import { SESSION_EXPIRED_KEY } from "@/lib/queryClient";
 import { supabase } from "@/lib/supabase";
 
 function signInWithGoogle() {
@@ -8,6 +10,13 @@ function signInWithGoogle() {
     provider: "google",
     options: { redirectTo: window.location.origin },
   });
+}
+
+// Reads and clears the flag set when an API call came back 401
+function takeSessionExpired(): boolean {
+  const expired = sessionStorage.getItem(SESSION_EXPIRED_KEY) === "1";
+  sessionStorage.removeItem(SESSION_EXPIRED_KEY);
+  return expired;
 }
 
 function GoogleMark() {
@@ -23,6 +32,7 @@ function GoogleMark() {
 
 export default function LoginPage() {
   const { session, loading } = useSession();
+  const [expired] = useState(takeSessionExpired);
 
   if (loading) return null;
   if (session) return <Navigate to="/groups" replace />;
@@ -35,6 +45,11 @@ export default function LoginPage() {
         <p className="mt-2 mb-6 text-sm text-muted-foreground">
           Track shared expenses and see who owes whom.
         </p>
+        {expired && (
+          <p role="alert" className="mb-4 text-sm text-owe">
+            Your session expired
+          </p>
+        )}
         <Button
           variant="outline"
           className="h-12 min-h-11 w-full gap-3 rounded-[10px] border-input bg-white text-base text-ink"

@@ -95,14 +95,36 @@ describe("GroupPage", () => {
     expect(screen.getByText("You’re all settled up")).toBeTruthy();
   });
 
-  it("shows the spec message and a retry button when the user is not a member", async () => {
+  it("sends a forbidden user back to the groups list instead of offering a retry", async () => {
     get.mockResolvedValue({
       error: { error: { code: "NOT_A_MEMBER", message: "nope" } },
       response: new Response(null, { status: 403 }),
     });
     renderPage();
 
-    expect((await screen.findByRole("alert")).textContent).toContain("You’re not a member of this group");
-    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+    expect((await screen.findByRole("alert")).textContent).toContain("You don’t have access to this group");
+    expect(screen.getByRole("link", { name: "Back to groups" }).getAttribute("href")).toBe("/groups");
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+
+  it("says the group no longer exists on a 404", async () => {
+    get.mockResolvedValue({
+      error: { error: { code: "NOT_FOUND", message: "gone" } },
+      response: new Response(null, { status: 404 }),
+    });
+    renderPage();
+
+    expect((await screen.findByRole("alert")).textContent).toContain("This group no longer exists");
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+
+  it("still offers Try again for a server error", async () => {
+    get.mockResolvedValue({
+      error: { error: { code: "INTERNAL", message: "boom" } },
+      response: new Response(null, { status: 500 }),
+    });
+    renderPage();
+
+    expect(await screen.findByRole("button", { name: "Try again" })).toBeTruthy();
   });
 });

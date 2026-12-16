@@ -1,9 +1,10 @@
 import { useParams } from "react-router";
-import { loadErrorMessage } from "@/api/errors";
+import { isGroupGone, loadErrorMessage } from "@/api/errors";
 import { AddExpenseDialog } from "@/components/expense/AddExpenseDialog";
 import { DeleteExpenseDialog } from "@/components/expense/DeleteExpenseDialog";
 import { EditExpenseDialog } from "@/components/expense/EditExpenseDialog";
 import { ErrorCard } from "@/components/ErrorCard";
+import { GroupAccessCard } from "@/components/GroupAccessCard";
 import { BalanceCard } from "@/components/group/BalanceCard";
 import { EmptyHistoryCard } from "@/components/group/EmptyHistoryCard";
 import { GroupActions } from "@/components/group/GroupActions";
@@ -34,9 +35,12 @@ export default function GroupPage() {
   return (
     <main className="mx-auto grid max-w-6xl gap-4 p-4 min-[900px]:p-8">
       {showSkeleton && <GroupSkeleton />}
-      {overview.isError && (
-        <ErrorCard onRetry={() => overview.refetch()} message={loadErrorMessage(overview.error)} />
-      )}
+      {overview.isError &&
+        (isGroupGone(overview.error) ? (
+          <GroupAccessCard error={overview.error} />
+        ) : (
+          <ErrorCard onRetry={() => overview.refetch()} message={loadErrorMessage(overview.error)} />
+        ))}
       {data && (
         <>
           <GroupHeader
