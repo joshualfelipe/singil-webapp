@@ -55,6 +55,16 @@ From the project root:
 pnpm test
 ```
 
-Lint and build checks: `pnpm lint` and `pnpm build`.
+End-to-end tests (Playwright, mocked API, desktop and mobile widths; first run `pnpm exec playwright install chromium`):
+
+```bash
+pnpm e2e
+```
+
+Lint and build checks: `pnpm lint` and `pnpm build`. `pnpm audit` checks dependencies.
 
 After the API changes, run `pnpm gen:api:update` (API running) to refresh the typed client.
+
+## Deploying
+
+`vercel.json` sets the single-page-app rewrite and the security headers, including a content-security policy. If the API uses a custom domain instead of `*.onrender.com`, add it to `connect-src` there. Set `VITE_API_URL`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel dashboard.
