@@ -17,12 +17,12 @@ afterEach(() => {
   patch.mockReset();
 });
 
-function renderDialog(url = "/groups/g1?modal=rename") {
+function renderDialog(url = "/groups/g1?modal=rename", meId = "me") {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[url]}>
-        <RenameGroupDialog groupId="g1" currentName="Boracay Trip" />
+        <RenameGroupDialog groupId="g1" currentName="Boracay Trip" createdBy="me" meId={meId} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -82,5 +82,14 @@ describe("RenameGroupDialog", () => {
     expect(saveButton().disabled).toBe(true);
 
     Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+  });
+
+  it("offers Delete group only to the creator", () => {
+    renderDialog();
+    expect(screen.getByRole("button", { name: "Delete group" })).toBeTruthy();
+
+    cleanup();
+    renderDialog("/groups/g1?modal=rename", "ana");
+    expect(screen.queryByRole("button", { name: "Delete group" })).toBeNull();
   });
 });

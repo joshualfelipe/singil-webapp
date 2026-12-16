@@ -32,6 +32,7 @@ function withNewGroup(me: Me, group: Group, overview: Overview): Me {
   const summary = {
     id: group.id,
     name: group.name,
+    created_by: group.created_by,
     member_count: overview.members.length,
     my_net_centavos: overview.my_net_centavos,
   };

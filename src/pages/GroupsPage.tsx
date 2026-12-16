@@ -43,7 +43,7 @@ export default function GroupsPage() {
       {me.data && me.data.groups.length > 0 && (
         <ul className="grid gap-3">
           {me.data.groups.map((group) => (
-            <GroupCard key={group.id} group={group} />
+            <GroupCard key={group.id} group={group} meId={session?.user.id ?? ""} />
           ))}
         </ul>
       )}

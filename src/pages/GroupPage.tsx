@@ -72,7 +72,7 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
           <AddExpenseDialog groupId={groupId} members={data.members} meId={meId} />
           <EditExpenseDialog members={data.members} meId={meId} />
           <DeleteExpenseDialog />
-          <RenameGroupDialog groupId={groupId} currentName={data.group.name} />
+          <RenameGroupDialog groupId={groupId} currentName={data.group.name} createdBy={data.group.created_by} meId={meId} />
           <SettleDialog
             groupId={groupId}
             members={data.members}

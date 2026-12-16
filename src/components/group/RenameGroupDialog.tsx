@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
 import { saveErrorMessage } from "@/api/errors";
+import { DeleteGroupDialog } from "@/components/group/DeleteGroupDialog";
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,10 +12,11 @@ import { useRenameGroup } from "@/hooks/useRenameGroup";
 const MAX_NAME_LENGTH = 80;
 const FORM_ID = "rename-group-form";
 
-type Props = { groupId: string; currentName: string };
+type Props = { groupId: string; currentName: string; createdBy: string; meId: string };
 
-function OpenRenameDialog({ groupId, currentName, onClose }: Props & { onClose: () => void }) {
+function OpenRenameDialog({ groupId, currentName, createdBy, meId, onClose }: Props & { onClose: () => void }) {
   const [name, setName] = useState(currentName);
+  const [deleting, setDeleting] = useState(false);
   const renameGroup = useRenameGroup(groupId);
   const online = useOnline();
   const trimmed = name.trim();
@@ -61,6 +63,12 @@ function OpenRenameDialog({ groupId, currentName, onClose }: Props & { onClose: 
           </p>
         )}
       </form>
+      {meId === createdBy && (
+        <Button variant="outline" className="mt-6 h-11 w-full text-danger" disabled={!online} onClick={() => setDeleting(true)}>
+          Delete group
+        </Button>
+      )}
+      {deleting && <DeleteGroupDialog groupId={groupId} groupName={currentName} onClose={() => setDeleting(false)} />}
     </ResponsiveDialog>
   );
 }

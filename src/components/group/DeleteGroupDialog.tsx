@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useDeleteGroup } from "@/hooks/useDeleteGroup";
-import { useModalParam } from "@/hooks/useModalParam";
 import { useOnline } from "@/hooks/useOnline";
 
 type Props = { groupId: string; groupName: string; onClose: () => void };
@@ -17,7 +16,6 @@ export function DeleteGroupDialog({ groupId, groupName, onClose }: Props) {
   const [typed, setTyped] = useState("");
   const deleteGroup = useDeleteGroup(groupId);
   const navigate = useNavigate();
-  const { open } = useModalParam();
   const online = useOnline();
   const needsSettling = isApiCode(deleteGroup.error, "BALANCE_NOT_ZERO");
   const canDelete = typed.trim() === groupName && !deleteGroup.isPending && online;
@@ -52,7 +50,7 @@ export function DeleteGroupDialog({ groupId, groupName, onClose }: Props) {
         {needsSettling ? (
           <WarningBanner
             action={
-              <Button variant="link" className="h-auto justify-start p-0 text-owe underline" onClick={() => open("settle")}>
+              <Button variant="link" className="h-auto justify-start p-0 text-owe underline" onClick={() => navigate(`/groups/${groupId}?modal=settle`)}>
                 Settle up
               </Button>
             }
