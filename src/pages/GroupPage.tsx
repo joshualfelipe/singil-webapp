@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 import { loadErrorMessage } from "@/api/errors";
 import { AddExpenseDialog } from "@/components/expense/AddExpenseDialog";
+import { DeleteExpenseDialog } from "@/components/expense/DeleteExpenseDialog";
 import { EditExpenseDialog } from "@/components/expense/EditExpenseDialog";
 import { ErrorCard } from "@/components/ErrorCard";
 import { BalanceCard } from "@/components/group/BalanceCard";
@@ -65,6 +66,7 @@ export default function GroupPage() {
           </div>
           <AddExpenseDialog groupId={groupId} members={data.members} meId={meId} />
           <EditExpenseDialog members={data.members} meId={meId} />
+          <DeleteExpenseDialog />
           <RenameGroupDialog groupId={groupId} currentName={data.group.name} />
         </>
       )}
