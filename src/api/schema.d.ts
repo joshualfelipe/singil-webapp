@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/{group_id}/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Expense */
+        post: operations["create_expense_api_v1_groups__group_id__expenses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/groups": {
         parameters: {
             query?: never;
@@ -80,6 +97,83 @@ export interface components {
         CreateGroupRequest: {
             /** Name */
             name: string;
+        };
+        /**
+         * ExpenseRequest
+         * @description Create an expense. expense_date defaults to today in the app time zone.
+         */
+        ExpenseRequest: {
+            /** Description */
+            description: string;
+            /** Amount Centavos */
+            amount_centavos: number;
+            /**
+             * Paid By
+             * Format: uuid
+             */
+            paid_by: string;
+            /** Expense Date */
+            expense_date?: string | null;
+            /**
+             * Split Type
+             * @enum {string}
+             */
+            split_type: "equal" | "exact" | "percent" | "shares";
+            /** Participants */
+            participants: components["schemas"]["Participant"][];
+            /** Note */
+            note?: string | null;
+        };
+        /** ExpenseResponse */
+        ExpenseResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Group Id
+             * Format: uuid
+             */
+            group_id: string;
+            /** Description */
+            description: string;
+            /** Amount Centavos */
+            amount_centavos: number;
+            /**
+             * Paid By
+             * Format: uuid
+             */
+            paid_by: string;
+            /**
+             * Expense Date
+             * Format: date
+             */
+            expense_date: string;
+            /**
+             * Split Type
+             * @enum {string}
+             */
+            split_type: "equal" | "exact" | "percent" | "shares";
+            /** Note */
+            note: string | null;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Splits */
+            splits: components["schemas"]["SplitResponse"][];
         };
         /** GroupDetails */
         GroupDetails: {
@@ -261,6 +355,11 @@ export interface components {
             /** Avatar Url */
             avatar_url: string | null;
         };
+        /** MutationResponse[ExpenseResponse] */
+        MutationResponse_ExpenseResponse_: {
+            item: components["schemas"]["ExpenseResponse"];
+            overview: components["schemas"]["GroupOverviewResponse"];
+        };
         /**
          * PairwiseBalance
          * @description My running balance with one other member; positive means they owe me.
@@ -273,6 +372,32 @@ export interface components {
             user_id: string;
             /** Balance Centavos */
             balance_centavos: number;
+        };
+        /**
+         * Participant
+         * @description Someone taking part in an expense.
+         *
+         *     value is centavos for exact, a percent for percent, a weight for shares;
+         *     equal ignores it.
+         */
+        Participant: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Value */
+            value?: number | string | null;
+        };
+        /** SplitResponse */
+        SplitResponse: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Share Centavos */
+            share_centavos: number;
         };
         /** SuggestedPayment */
         SuggestedPayment: {
@@ -327,6 +452,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    create_expense_api_v1_groups__group_id__expenses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutationResponse_ExpenseResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
