@@ -64,6 +64,8 @@ export function describeActivity(entry: Entry, members: Member[], meId: string):
       return { text: `${actor} undid a payment: ${settlementText(before, members, meId)}`, lines: [] };
     case "member.added":
       return { text: `${actor} added ${String(after?.name ?? "a member")} to the group`, lines: [] };
+    case "member.removed":
+      return { text: `${actor} removed ${String(before?.name ?? "a member")} from the group`, lines: [] };
     case "group.renamed":
       return { text: `${actor} renamed the group ${quote(before?.name)} → ${quote(after?.name)}`, lines: [] };
     default:

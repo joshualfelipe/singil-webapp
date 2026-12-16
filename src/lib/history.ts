@@ -25,6 +25,16 @@ export function describePayer(item: ExpenseItem, members: Member[], meId: string
   return `${payer} paid ${formatPeso(item.amount_centavos)}`;
 }
 
+// Current members first, then people who left but still appear in old items,
+// so a name lookup never falls back to "Someone" for a former member
+export function withFormerMembers(members: Member[], ...formerLists: (Member[] | undefined)[]): Member[] {
+  const people = [...members];
+  for (const person of formerLists.flatMap((list) => list ?? [])) {
+    if (!people.some((known) => known.user_id === person.user_id)) people.push(person);
+  }
+  return people;
+}
+
 // "You" for me, otherwise the member's name
 export function memberName(members: Member[], userId: string, meId: string): string {
   if (userId === meId) return "You";

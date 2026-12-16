@@ -70,6 +70,15 @@ describe("SettledCard", () => {
     });
   });
 
+  it("names a payer who has left the group instead of showing Someone", async () => {
+    const ben = { user_id: "ben", name: "Ben Lim", avatar_url: null };
+    get.mockResolvedValue(ok({ items: [{ ...expense("e1", "Lunch"), paid_by: "ben" }], next_cursor: null, former_members: [ben] }));
+    renderCard();
+
+    expect(await screen.findByText(/Ben Lim paid/)).toBeTruthy();
+    expect(screen.queryByText(/Someone/)).toBeNull();
+  });
+
   it("loads the next page with the cursor", async () => {
     get
       .mockResolvedValueOnce(ok({ items: [expense("e1", "Lunch")], next_cursor: "c1" }))

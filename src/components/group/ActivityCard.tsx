@@ -7,6 +7,7 @@ import { useActivity } from "@/hooks/useActivity";
 import { useAfterDelay } from "@/hooks/useAfterDelay";
 import { describeActivity } from "@/lib/activity";
 import { formatTimestamp } from "@/lib/dates";
+import { withFormerMembers } from "@/lib/history";
 
 type Members = components["schemas"]["MemberResponse"][];
 type Entry = components["schemas"]["ActivityEntry"];
@@ -34,6 +35,7 @@ export function ActivityCard({ groupId, members, meId }: { groupId: string; memb
   const activity = useActivity(groupId);
   const showSkeleton = useAfterDelay(activity.isPending);
   const entries = activity.data?.pages.flatMap((page) => page.items) ?? [];
+  const people = withFormerMembers(members, ...(activity.data?.pages ?? []).map((page) => page.former_members));
 
   if (activity.isError) return <ErrorCard onRetry={() => activity.refetch()} message={loadErrorMessage(activity.error)} />;
 
@@ -44,7 +46,7 @@ export function ActivityCard({ groupId, members, meId }: { groupId: string; memb
       {showSkeleton && <p className="mt-3 text-sm text-muted-foreground">Loading…</p>}
       {activity.data && entries.length === 0 && <p className="mt-3 text-sm text-muted-foreground">No activity yet.</p>}
       {entries.map((entry) => (
-        <ActivityRow key={entry.id} entry={entry} members={members} meId={meId} />
+        <ActivityRow key={entry.id} entry={entry} members={people} meId={meId} />
       ))}
       {activity.hasNextPage && <LoadMoreButton loading={activity.isFetchingNextPage} onClick={() => activity.fetchNextPage()} />}
     </Card>

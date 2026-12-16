@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { describeExpense, describePayer, describeSettlement, type ExpenseItem, initials, type SettlementItem } from "./history";
+import {
+  describeExpense,
+  describePayer,
+  describeSettlement,
+  type ExpenseItem,
+  initials,
+  memberName,
+  type SettlementItem,
+  withFormerMembers,
+} from "./history";
 
 const ME = "me";
 const ANA = { user_id: "ana", name: "Ana Cruz", avatar_url: null };
@@ -84,5 +93,25 @@ describe("describeSettlement", () => {
       label: "you received ₱500.00",
       tone: "owed",
     });
+  });
+});
+
+describe("withFormerMembers", () => {
+  const BEN = { user_id: "ben", name: "Ben Lim", avatar_url: null };
+
+  it("lets a name lookup find someone who left", () => {
+    const people = withFormerMembers([ANA], [BEN]);
+
+    expect(memberName(people, "ben", ME)).toBe("Ben Lim");
+  });
+
+  it("falls back to Someone without the former members", () => {
+    expect(memberName([ANA], "ben", ME)).toBe("Someone");
+  });
+
+  it("keeps current members first and never lists a person twice", () => {
+    const people = withFormerMembers([ANA], [BEN], [BEN, { ...ANA, name: "Old Ana" }]);
+
+    expect(people.map((person) => person.name)).toEqual(["Ana Cruz", "Ben Lim"]);
   });
 });

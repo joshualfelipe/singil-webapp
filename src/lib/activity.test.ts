@@ -55,6 +55,9 @@ describe("describeActivity", () => {
     expect(describeActivity(entry("settlement.deleted", { before: payment }), members, ME).text).toBe(
       "Ana Cruz undid a payment: Ana Cruz paid you ₱500.00",
     );
+    expect(describeActivity(entry("member.removed", { before: { user_id: "rui", name: "Rui Diaz" } }), members, ME).text).toBe(
+      "Ana Cruz removed Rui Diaz from the group",
+    );
     expect(describeActivity(entry("member.added", { after: { name: "Rui Diaz" } }), members, ME).text).toBe("Ana Cruz added Rui Diaz to the group");
     expect(describeActivity(entry("group.renamed", { before: { name: "Trip" }, after: { name: "Boracay" } }), members, ME).text).toBe(
       "Ana Cruz renamed the group “Trip” → “Boracay”",

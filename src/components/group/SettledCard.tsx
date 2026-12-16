@@ -6,6 +6,7 @@ import { LoadMoreButton } from "@/components/group/LoadMoreButton";
 import { loadErrorMessage } from "@/api/errors";
 import { useAfterDelay } from "@/hooks/useAfterDelay";
 import { useSettledHistory } from "@/hooks/useHistory";
+import { withFormerMembers } from "@/lib/history";
 
 type Members = components["schemas"]["MemberResponse"][];
 
@@ -14,6 +15,7 @@ export function SettledCard({ groupId, members, meId }: { groupId: string; membe
   const settled = useSettledHistory(groupId);
   const showSkeleton = useAfterDelay(settled.isPending);
   const items = settled.data?.pages.flatMap((page) => page.items) ?? [];
+  const people = withFormerMembers(members, ...(settled.data?.pages ?? []).map((page) => page.former_members));
 
   if (settled.isError) return <ErrorCard onRetry={() => settled.refetch()} message={loadErrorMessage(settled.error)} />;
 
@@ -23,7 +25,7 @@ export function SettledCard({ groupId, members, meId }: { groupId: string; membe
       <p className="text-sm text-muted-foreground">Items you have fully paid off. Read-only.</p>
       {showSkeleton && <p className="mt-3 text-sm text-muted-foreground">Loading…</p>}
       {settled.data && items.length === 0 && <p className="mt-3 text-sm text-muted-foreground">Nothing is settled yet.</p>}
-      <HistoryRows items={items} members={members} meId={meId} settled />
+      <HistoryRows items={items} members={people} meId={meId} settled />
       {settled.hasNextPage && <LoadMoreButton loading={settled.isFetchingNextPage} onClick={() => settled.fetchNextPage()} />}
     </Card>
   );

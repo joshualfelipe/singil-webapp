@@ -5,6 +5,7 @@ import { GroupActions } from "@/components/group/GroupActions";
 import { HistoryCard } from "@/components/group/HistoryCard";
 import { PeopleCard } from "@/components/group/PeopleCard";
 import { useMoreHistory } from "@/hooks/useHistory";
+import { withFormerMembers } from "@/lib/history";
 
 type Overview = components["schemas"]["GroupOverviewResponse"];
 
@@ -26,6 +27,7 @@ export function ExpensesTab({ groupId, data, meId, onAddExpense, onMembers, onSe
   const more = useMoreHistory(groupId, data.group.version, data.next_cursor ?? null);
   const extraPages = more.data?.pages ?? [];
   const items = [...data.history, ...extraPages.flatMap((page) => page.items)];
+  const people = withFormerMembers(data.members, data.former_members, ...extraPages.map((page) => page.former_members));
   const nextCursor = extraPages.length > 0 ? extraPages[extraPages.length - 1].next_cursor : data.next_cursor;
 
   return (
@@ -49,7 +51,7 @@ export function ExpensesTab({ groupId, data, meId, onAddExpense, onMembers, onSe
         <HistoryCard
           className={HISTORY_COLUMN}
           items={items}
-          members={data.members}
+          members={people}
           meId={meId}
           onSelect={onEditExpense}
           hasMore={!!nextCursor}
