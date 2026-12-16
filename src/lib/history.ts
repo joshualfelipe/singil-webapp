@@ -25,6 +25,29 @@ export function describePayer(item: ExpenseItem, members: Member[], meId: string
   return `${payer} paid ${formatPeso(item.amount_centavos)}`;
 }
 
+// "You" for me, otherwise the member's name
+export function memberName(members: Member[], userId: string, meId: string): string {
+  if (userId === meId) return "You";
+  return members.find((m) => m.user_id === userId)?.name ?? "Someone";
+}
+
+// A recorded payment in words: "You paid Ana", "Ana paid you", with what it means for me
+export function describeSettlement(
+  item: SettlementItem,
+  members: Member[],
+  meId: string,
+): { title: string; label: string; tone: BalanceTone } {
+  const amount = formatPeso(item.amount_centavos);
+  if (item.from_user === meId) {
+    return { title: `You paid ${memberName(members, item.to_user, meId)}`, label: `you paid ${amount}`, tone: "settled" };
+  }
+  if (item.to_user === meId) {
+    return { title: `${memberName(members, item.from_user, meId)} paid you`, label: `you received ${amount}`, tone: "owed" };
+  }
+  const title = `${memberName(members, item.from_user, meId)} paid ${memberName(members, item.to_user, meId)}`;
+  return { title, label: amount, tone: "settled" };
+}
+
 export function initials(name: string): string {
   return name
     .split(/\s+/)

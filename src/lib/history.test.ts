@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeExpense, describePayer, type ExpenseItem, initials } from "./history";
+import { describeExpense, describePayer, describeSettlement, type ExpenseItem, initials, type SettlementItem } from "./history";
 
 const ME = "me";
 const ANA = { user_id: "ana", name: "Ana Cruz", avatar_url: null };
@@ -50,5 +50,39 @@ describe("initials", () => {
   it("uses the first letters of up to two words", () => {
     expect(initials("ana cruz santos")).toBe("AC");
     expect(initials("Leo")).toBe("L");
+  });
+});
+
+function payment(overrides: Partial<SettlementItem>): SettlementItem {
+  return {
+    type: "settlement",
+    id: "s1",
+    from_user: ME,
+    to_user: "ana",
+    amount_centavos: 50000,
+    settled_on: "2026-12-14",
+    created_by: ME,
+    created_at: "2026-12-14T10:00:00Z",
+    ...overrides,
+  };
+}
+
+describe("describeSettlement", () => {
+  it("words a payment I made", () => {
+    expect(describeSettlement(payment({}), [ANA], ME)).toEqual({
+      title: "You paid Ana Cruz",
+      label: "you paid ₱500.00",
+      tone: "settled",
+    });
+  });
+
+  it("words a payment I received", () => {
+    const received = payment({ from_user: "ana", to_user: ME });
+
+    expect(describeSettlement(received, [ANA], ME)).toEqual({
+      title: "Ana Cruz paid you",
+      label: "you received ₱500.00",
+      tone: "owed",
+    });
   });
 });
