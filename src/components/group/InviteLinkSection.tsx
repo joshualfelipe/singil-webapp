@@ -27,8 +27,8 @@ export function InviteLinkSection({ groupId }: { groupId: string }) {
     <div className="mt-6">
       <h3 className="text-[15px] font-semibold">Invite link</h3>
       <p className="mt-1 text-sm text-muted-foreground">
-        Anyone with this link can join the group after signing in. Only share it
-        with people you trust.
+        Anyone with this link can join the group after signing in. The link
+        works for 1 day. Only share it with people you trust.
       </p>
       <div className="mt-2 flex items-center gap-2">
         <Button
