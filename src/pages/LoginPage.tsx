@@ -3,7 +3,7 @@ import { Navigate } from "react-router";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/useSession";
-import { AFTER_LOGIN_KEY } from "@/lib/afterLogin";
+import { afterLoginPath } from "@/lib/afterLogin";
 import { SESSION_EXPIRED_KEY } from "@/lib/queryClient";
 import { supabase } from "@/lib/supabase";
 
@@ -37,10 +37,6 @@ export default function LoginPage() {
   const { session, loading } = useSession();
   const [expired] = useState(takeSessionExpired);
   const [redirecting, setRedirecting] = useState(false);
-  const [invited] = useState(
-    () =>
-      sessionStorage.getItem(AFTER_LOGIN_KEY)?.startsWith("/join/") ?? false,
-  );
 
   // The page leaves for Google on success, so the spinner stays until then
   async function signIn() {
@@ -49,7 +45,7 @@ export default function LoginPage() {
   }
 
   if (loading) return <LoadingScreen />;
-  if (session) return <Navigate to="/groups" replace />;
+  if (session) return <Navigate to={afterLoginPath()} replace />;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -61,14 +57,6 @@ export default function LoginPage() {
         <p className="mt-2 mb-6 text-sm text-muted-foreground">
           Track shared expenses and see who owes whom.
         </p>
-        {invited && (
-          <p
-            role="status"
-            className="mb-4 rounded-[10px] bg-muted p-3 text-sm text-ink"
-          >
-            You’ve been invited to a group. Sign in to join it.
-          </p>
-        )}
         {expired && (
           <p role="alert" className="mb-4 text-sm text-owe">
             Your session expired

@@ -1,9 +1,11 @@
+import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
 import { saveErrorMessage } from "@/api/errors";
 import { ErrorCard } from "@/components/ErrorCard";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { Button } from "@/components/ui/button";
 import { useInvitePreview, useJoinGroup } from "@/hooks/useInvite";
+import { clearAfterLogin } from "@/lib/afterLogin";
 import { toastError } from "@/lib/notify";
 
 export default function JoinPage() {
@@ -11,6 +13,8 @@ export default function JoinPage() {
   const navigate = useNavigate();
   const preview = useInvitePreview(token);
   const join = useJoinGroup(token);
+
+  useEffect(clearAfterLogin, []);
 
   function joinGroup() {
     join.mutate(undefined, {
