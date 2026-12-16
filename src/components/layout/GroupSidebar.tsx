@@ -1,0 +1,41 @@
+import { NavLink, useNavigate } from "react-router";
+import { Button } from "@/components/ui/button";
+import { useMe } from "@/hooks/useMe";
+import { describeBalance } from "@/lib/money";
+import { TONE_CLASS } from "@/lib/tone";
+
+// Desktop only: jump between your groups without going back to the list
+export function GroupSidebar() {
+  const { data: me } = useMe();
+  const navigate = useNavigate();
+
+  return (
+    <nav
+      aria-label="Your groups"
+      className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 flex-col gap-3 overflow-y-auto border-r border-line bg-card p-4 min-[900px]:flex"
+    >
+      <h2 className="px-2 text-[13px] font-semibold text-muted-foreground">Your groups</h2>
+      <ul className="grid gap-1">
+        {me?.groups.map((group) => {
+          const balance = describeBalance(group.my_net_centavos);
+          return (
+            <li key={group.id}>
+              <NavLink
+                to={`/groups/${group.id}`}
+                className={({ isActive }) =>
+                  `block min-h-11 rounded-lg px-2 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 ${isActive ? "bg-muted" : ""}`
+                }
+              >
+                <span className="block truncate font-semibold">{group.name}</span>
+                <span className={`block truncate text-xs font-semibold ${TONE_CLASS[balance.tone]}`}>{balance.label}</span>
+              </NavLink>
+            </li>
+          );
+        })}
+      </ul>
+      <Button variant="outline" className="mt-auto h-11" onClick={() => navigate("/groups?modal=new-group")}>
+        New group
+      </Button>
+    </nav>
+  );
+}
