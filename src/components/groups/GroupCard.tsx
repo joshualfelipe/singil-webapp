@@ -27,7 +27,7 @@ export function GroupCard({ group, meId }: { group: GroupSummary; meId: string }
         <button
           type="button"
           aria-label={`Delete ${group.name}`}
-          className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-full text-muted-foreground hover:text-danger focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="absolute top-1/2 right-3 flex -translate-y-1/2 size-11 items-center justify-center rounded-full text-muted-foreground hover:text-danger focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           onClick={() => setDeleting(true)}
         >
           <Trash2 className="size-5" />
