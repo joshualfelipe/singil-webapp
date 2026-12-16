@@ -1,9 +1,9 @@
 import { Card } from "@/components/group/Card";
 import { Button } from "@/components/ui/button";
 
-type Props = { onAddExpense: () => void; className?: string };
+type Props = { onAddExpense: () => void; onAddPeople: () => void; className?: string };
 
-export function EmptyHistoryCard({ onAddExpense, className = "" }: Props) {
+export function EmptyHistoryCard({ onAddExpense, onAddPeople, className = "" }: Props) {
   return (
     <Card className={`px-6 py-14 text-center ${className}`}>
       <h2 className="text-xl font-semibold">No expenses yet</h2>
@@ -11,7 +11,7 @@ export function EmptyHistoryCard({ onAddExpense, className = "" }: Props) {
         Add people, then add the first expense to start tracking who owes whom.
       </p>
       <div className="mt-5 flex justify-center gap-2">
-        <Button variant="outline" className="h-11 px-4" disabled title="Coming soon">
+        <Button variant="outline" className="h-11 px-4" onClick={onAddPeople}>
           Add people
         </Button>
         <Button className="h-11 px-4" onClick={onAddExpense}>
