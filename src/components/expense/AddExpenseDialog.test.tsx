@@ -120,4 +120,52 @@ describe("AddExpenseDialog", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("You are not a member of this group");
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
+
+  it("keeps Save disabled until exact amounts add up to the total", async () => {
+    post.mockResolvedValue({
+      data: { item: {}, overview: { members, my_net_centavos: 0 } },
+      response: new Response(null, { status: 201 }),
+    });
+    renderDialog();
+    fill("Description", "Taxi");
+    fill("Amount", "100");
+
+    fireEvent.click(screen.getByRole("radio", { name: "Exact" }));
+    fill("Maya Kho amount", "30");
+    fill("Ana Cruz amount", "50");
+
+    expect(await screen.findByText("₱80.00 of ₱100.00 assigned · ₱20.00 left")).toBeTruthy();
+    expect(saveButton().disabled).toBe(true);
+
+    fill("Ana Cruz amount", "70");
+    await waitFor(() => expect(saveButton().disabled).toBe(false));
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post.mock.calls[0][1].body).toMatchObject({
+      split_type: "exact",
+      participants: [
+        { user_id: "me", value: 3000 },
+        { user_id: "ana", value: 7000 },
+      ],
+    });
+  });
+
+  it("checks percents against 100 and shares against a positive weight", async () => {
+    renderDialog();
+    fill("Description", "Taxi");
+    fill("Amount", "100");
+
+    fireEvent.click(screen.getByRole("radio", { name: "%" }));
+    fill("Maya Kho percent", "50");
+    fill("Ana Cruz percent", "30");
+    expect(await screen.findByText("80% of 100% assigned · 20% left")).toBeTruthy();
+    fill("Ana Cruz percent", "50");
+    await waitFor(() => expect(saveButton().disabled).toBe(false));
+
+    fireEvent.click(screen.getByRole("radio", { name: "Shares" }));
+    expect(await screen.findByText("2 shares in total")).toBeTruthy();
+    expect((screen.getByLabelText("Maya Kho shares") as HTMLInputElement).value).toBe("1");
+    await waitFor(() => expect(saveButton().disabled).toBe(false));
+  });
 });
