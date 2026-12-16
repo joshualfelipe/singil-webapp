@@ -589,6 +589,11 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
             /** Member Count */
             member_count: number;
             /**
