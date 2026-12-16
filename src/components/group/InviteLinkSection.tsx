@@ -50,7 +50,7 @@ export function InviteLinkSection({ groupId }: { groupId: string }) {
         </Button>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Reset makes a new link and the old one stops working.
+        Reset makes a new link for another day and the old one stops working.
       </p>
     </div>
   );
