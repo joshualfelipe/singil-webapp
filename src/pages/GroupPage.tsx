@@ -38,7 +38,7 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
   return (
     <main className="mx-auto grid max-w-6xl gap-4 p-4 min-[900px]:p-8">
       {showSkeleton && <GroupSkeleton />}
-      {overview.isError &&
+      {overview.isError && (!data || isGroupGone(overview.error)) &&
         (isGroupGone(overview.error) ? (
           <GroupAccessCard error={overview.error} />
         ) : (
