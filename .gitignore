@@ -159,3 +159,7 @@ vite.config.ts.timestamp-*
 e2e/shots
 test-results
 playwright-report
+
+# Local git tooling (kept on disk, not shared)
+.gitmessage
+.husky/
