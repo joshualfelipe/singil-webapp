@@ -5,11 +5,17 @@ import { OfflineBanner } from "@/components/OfflineBanner";
 import { GroupLayout } from "@/components/layout/GroupLayout";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { SessionProvider } from "@/components/SessionProvider";
+import { afterLoginPath } from "@/lib/afterLogin";
 import { queryClient } from "@/lib/queryClient";
 import GroupPage from "@/pages/GroupPage";
 import GroupsPage from "@/pages/GroupsPage";
+import JoinPage from "@/pages/JoinPage";
 import LoginPage from "@/pages/LoginPage";
 import ProfilePage from "@/pages/ProfilePage";
+
+function AfterLoginRedirect() {
+  return <Navigate to={afterLoginPath()} replace />;
+}
 
 export default function App() {
   return (
@@ -21,14 +27,24 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/groups" element={<GroupsPage />} />
+              <Route path="/join/:token" element={<JoinPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route element={<GroupLayout />}>
-                <Route path="/groups/:groupId" element={<GroupPage tab="expenses" />} />
-                <Route path="/groups/:groupId/activity" element={<GroupPage tab="activity" />} />
-                <Route path="/groups/:groupId/settled" element={<GroupPage tab="settled" />} />
+                <Route
+                  path="/groups/:groupId"
+                  element={<GroupPage tab="expenses" />}
+                />
+                <Route
+                  path="/groups/:groupId/activity"
+                  element={<GroupPage tab="activity" />}
+                />
+                <Route
+                  path="/groups/:groupId/settled"
+                  element={<GroupPage tab="settled" />}
+                />
               </Route>
             </Route>
-            <Route path="*" element={<Navigate to="/groups" replace />} />
+            <Route path="*" element={<AfterLoginRedirect />} />
           </Routes>
         </BrowserRouter>
         <AppToaster />

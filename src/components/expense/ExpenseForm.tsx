@@ -109,7 +109,7 @@ export function ExpenseForm({ formId, form, members, meId, onSubmit, error }: Pr
       </section>
       <section>
         <h3 className="mb-1 text-[13px] font-semibold">Split</h3>
-        <SplitRows members={members} form={form} />
+        <SplitRows members={members} meId={meId} form={form} />
       </section>
     </form>
   );

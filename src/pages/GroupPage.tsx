@@ -18,6 +18,7 @@ import { useAfterDelay } from "@/hooks/useAfterDelay";
 import { useGroupOverview } from "@/hooks/useGroupOverview";
 import { useRefreshOnVersion } from "@/hooks/useRefreshOnVersion";
 import { useModalParam } from "@/hooks/useModalParam";
+import { meFirst } from "@/lib/split";
 import { useSession } from "@/hooks/useSession";
 
 type Tab = "expenses" | "activity" | "settled";
@@ -38,7 +39,7 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
   return (
     <main className="mx-auto grid max-w-6xl gap-4 p-4 min-[900px]:p-8">
       {showSkeleton && <GroupSkeleton />}
-      {overview.isError &&
+      {overview.isError && (!data || isGroupGone(overview.error)) &&
         (isGroupGone(overview.error) ? (
           <GroupAccessCard error={overview.error} />
         ) : (
@@ -69,8 +70,8 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
           )}
           {tab === "activity" && <ActivityCard groupId={groupId} members={data.members} meId={meId} />}
           {tab === "settled" && <SettledCard groupId={groupId} members={data.members} meId={meId} />}
-          <AddExpenseDialog groupId={groupId} members={data.members} meId={meId} />
-          <EditExpenseDialog members={data.members} meId={meId} />
+          <AddExpenseDialog groupId={groupId} members={meFirst(data.members, meId)} meId={meId} />
+          <EditExpenseDialog members={meFirst(data.members, meId)} meId={meId} />
           <DeleteExpenseDialog />
           <RenameGroupDialog groupId={groupId} currentName={data.group.name} createdBy={data.group.created_by} meId={meId} />
           <SettleDialog

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { IDLE_STOP_MS } from "@/lib/polling";
+import { IDLE_STOP_MS, POLL_MS } from "@/lib/polling";
 import { useGroupOverview } from "./useGroupOverview";
 
 const get = vi.fn();
@@ -40,12 +40,12 @@ afterEach(() => {
 });
 
 describe("useGroupOverview polling", () => {
-  it("re-checks every 30 s while the tab is visible", async () => {
+  it("re-checks every 10 s while the tab is visible", async () => {
     renderHook(() => useGroupOverview("g1"), { wrapper });
     await advance(0);
     expect(get).toHaveBeenCalledTimes(1);
 
-    await advance(30_000);
+    await advance(POLL_MS);
     expect(get).toHaveBeenCalledTimes(2);
   });
 
@@ -59,7 +59,7 @@ describe("useGroupOverview polling", () => {
     expect(get).toHaveBeenCalledTimes(1);
   });
 
-  it("stops polling after 15 minutes without interaction", async () => {
+  it("stops polling after 30 minutes without interaction", async () => {
     renderHook(() => useGroupOverview("g1"), { wrapper });
     await advance(IDLE_STOP_MS + 1);
     const callsWhenIdle = get.mock.calls.length;

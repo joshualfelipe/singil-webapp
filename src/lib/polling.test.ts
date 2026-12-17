@@ -8,9 +8,9 @@ describe("pollDelay", () => {
     expect(pollDelay(0, () => 1)).toBe(POLL_MS * 1.1);
   });
 
-  it("doubles per failure and caps at 5 minutes", () => {
-    expect(pollDelay(1, () => 0.5)).toBe(60_000);
-    expect(pollDelay(2, () => 0.5)).toBe(120_000);
+  it("doubles per failure and caps at 1 minute", () => {
+    expect(pollDelay(1, () => 0.5)).toBe(20_000);
+    expect(pollDelay(2, () => 0.5)).toBe(40_000);
     expect(pollDelay(9, () => 0.5)).toBe(MAX_BACKOFF_MS);
   });
 });

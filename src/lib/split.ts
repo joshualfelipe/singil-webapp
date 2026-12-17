@@ -81,3 +81,8 @@ export function toParticipants(type: SplitType, rows: SplitRow[]): Participant[]
     return { user_id: row.user_id, value: Number(row.value) };
   });
 }
+
+// The expense form lists me first; the other members keep their order
+export function meFirst<T extends { user_id: string }>(members: T[], meId: string): T[] {
+  return [...members.filter((m) => m.user_id === meId), ...members.filter((m) => m.user_id !== meId)];
+}
