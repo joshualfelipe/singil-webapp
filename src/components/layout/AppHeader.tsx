@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { UserMenu } from "@/components/layout/UserMenu";
 
 // The top bar on every signed-in page
@@ -9,7 +10,10 @@ export function AppHeader() {
         <Link to="/groups" className="text-lg font-semibold text-accent">
           Singil
         </Link>
-        <UserMenu />
+        <div className="flex h-full items-center gap-3 self-center">
+          <NotificationBell />
+          <UserMenu />
+        </div>
       </div>
     </header>
   );
