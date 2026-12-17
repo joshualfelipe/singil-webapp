@@ -14,8 +14,9 @@ singil-webapp/
 │   ├── api/                     # Typed API client (schema.d.ts is generated)
 │   └── lib/                     # Helpers (money, dates, split math)
 ├── openapi/                     # Committed copy of the API's openapi.json
-├── package.json                 # Dependencies and scripts (pnpm only)
-└── README.md
+├── e2e/                         # Playwright tests
+├── vercel.json                  # Vercel deployment
+└── package.json                 # Dependencies and scripts (pnpm only)
 ```
 
 ## Setup
@@ -61,10 +62,6 @@ End-to-end tests (Playwright, mocked API, desktop and mobile widths; first run `
 pnpm e2e
 ```
 
-Lint and build checks: `pnpm lint` and `pnpm build`. `pnpm audit` checks dependencies.
+Lint and build checks: `pnpm lint` and `pnpm build`.
 
 After the API changes, run `pnpm gen:api:update` (API running) to refresh the typed client.
-
-## Deploying
-
-`vercel.json` sets the single-page-app rewrite and the security headers, including a content-security policy. If the API uses a custom domain instead of `*.onrender.com`, add it to `connect-src` there. Set `VITE_API_URL`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel dashboard.
