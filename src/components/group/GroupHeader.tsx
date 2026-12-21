@@ -42,7 +42,7 @@ export function GroupHeader({ group, memberCount, updatedAt, onAddExpense, onMem
           </button>
         </div>
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          {members} · <CurrencyBadge currency={group.currency} className="size-5 text-xs" /> {group.currency}
+          {members} · <CurrencyBadge currency={group.currency} className="size-5 text-xs" />
         </p>
         <UpdatedLabel updatedAt={updatedAt} />
       </div>

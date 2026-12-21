@@ -79,7 +79,7 @@ describe("GroupPage", () => {
       params: { path: { group_id: "g1" } },
       cache: "no-cache",
     });
-    expect(screen.getByText(/3 members/).textContent).toContain("PHP");
+    expect(screen.getByText(/3 members/).textContent).toContain("₱");
     expect(screen.getByText("You owe ₱1,875.00")).toBeTruthy();
     expect(screen.getByText("owes you ₱175.00")).toBeTruthy();
     expect(screen.getByText("you owe ₱3,650.00")).toBeTruthy();
