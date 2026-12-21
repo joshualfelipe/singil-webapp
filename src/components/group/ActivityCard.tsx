@@ -6,6 +6,7 @@ import { Pager } from "@/components/group/Pager";
 import { RowsSkeleton } from "@/components/group/RowsSkeleton";
 import { useActivity } from "@/hooks/useActivity";
 import { useAfterDelay } from "@/hooks/useAfterDelay";
+import { useMoney } from "@/hooks/useMoney";
 import { usePager } from "@/hooks/usePager";
 import { describeActivity } from "@/lib/activity";
 import { formatTimestamp } from "@/lib/dates";
@@ -15,7 +16,7 @@ type Members = components["schemas"]["MemberResponse"][];
 type Entry = components["schemas"]["ActivityEntry"];
 
 function ActivityRow({ entry, members, meId }: { entry: Entry; members: Members; meId: string }) {
-  const { text, lines } = describeActivity(entry, members, meId);
+  const { text, lines } = describeActivity(entry, members, meId, useMoney());
 
   return (
     <Row striped>

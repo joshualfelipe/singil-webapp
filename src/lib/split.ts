@@ -1,4 +1,4 @@
-import { formatPeso } from "@/lib/money";
+import type { Money } from "@/lib/money";
 
 export type SplitType = "equal" | "exact" | "percent" | "shares";
 
@@ -35,13 +35,13 @@ function equalStatus(count: number, total: number): SplitStatus {
   return { valid: total > 0, message: `Split equally between ${people}` };
 }
 
-function exactStatus(rows: SplitRow[], total: number): SplitStatus {
+function exactStatus(rows: SplitRow[], total: number, money: Money): SplitStatus {
   const assigned = rows.reduce((sum, row) => sum + (parsePesoToCentavos(row.value) ?? 0), 0);
   const left = total - assigned;
-  const rest = left >= 0 ? `${formatPeso(left)} left` : `${formatPeso(-left)} over`;
+  const rest = left >= 0 ? `${money(left)} left` : `${money(-left)} over`;
   return {
     valid: left === 0 && total > 0,
-    message: `${formatPeso(assigned)} of ${formatPeso(total)} assigned · ${rest}`,
+    message: `${money(assigned)} of ${money(total)} assigned · ${rest}`,
   };
 }
 
@@ -61,11 +61,11 @@ function sharesStatus(rows: SplitRow[]): SplitStatus {
 }
 
 // Live check under the split rows; Save stays disabled until `valid`
-export function splitStatus(type: SplitType, totalCentavos: number, rows: SplitRow[]): SplitStatus {
+export function splitStatus(type: SplitType, totalCentavos: number, rows: SplitRow[], money: Money): SplitStatus {
   const included = includedRows(rows);
   if (included.length === 0) return { valid: false, message: "Pick at least one person" };
 
-  if (type === "exact") return exactStatus(included, totalCentavos);
+  if (type === "exact") return exactStatus(included, totalCentavos, money);
   if (type === "percent") return percentStatus(included);
   if (type === "shares") return sharesStatus(included);
   return equalStatus(included.length, totalCentavos);

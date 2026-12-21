@@ -32,9 +32,9 @@ describe("GroupsPage", () => {
   it("lists my groups with balances in words", async () => {
     get.mockResolvedValue(
       meWith([
-        { id: "g1", name: "Boracay trip", member_count: 3, my_net_centavos: 150000 },
-        { id: "g2", name: "Flat", member_count: 1, my_net_centavos: -2550 },
-        { id: "g3", name: "Dinner", member_count: 2, my_net_centavos: 0 },
+        { id: "g1", name: "Boracay trip", currency: "PHP", member_count: 3, my_net_centavos: 150000 },
+        { id: "g2", name: "Flat", currency: "PHP", member_count: 1, my_net_centavos: -2550 },
+        { id: "g3", name: "Dinner", currency: "PHP", member_count: 2, my_net_centavos: 0 },
       ]),
     );
     renderPage();

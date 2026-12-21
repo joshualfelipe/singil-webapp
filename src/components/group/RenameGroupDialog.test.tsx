@@ -22,13 +22,13 @@ function renderDialog(url = "/groups/g1?modal=rename", meId = "me") {
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[url]}>
-        <RenameGroupDialog groupId="g1" currentName="Boracay Trip" createdBy="me" meId={meId} />
+        <RenameGroupDialog groupId="g1" currentName="Boracay Trip" currentCurrency="PHP" createdBy="me" meId={meId} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
 }
 
-const saveButton = () => screen.getByRole("button", { name: "Save name" }) as HTMLButtonElement;
+const saveButton = () => screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement;
 
 describe("RenameGroupDialog", () => {
   it("renders nothing unless ?modal=rename is in the URL", () => {
@@ -54,7 +54,7 @@ describe("RenameGroupDialog", () => {
     await waitFor(() =>
       expect(patch).toHaveBeenCalledWith("/api/v1/groups/{group_id}", {
         params: { path: { group_id: "g1" } },
-        body: { name: "Siargao Trip" },
+        body: { name: "Siargao Trip", currency: "PHP" },
       }),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

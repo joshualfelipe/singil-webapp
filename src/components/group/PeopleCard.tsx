@@ -2,6 +2,7 @@ import type { components } from "@/api/schema";
 import { Avatar } from "@/components/group/Avatar";
 import { Card, Row } from "@/components/group/Card";
 import { Button } from "@/components/ui/button";
+import { useMoney } from "@/hooks/useMoney";
 import { describePairwise } from "@/lib/money";
 import { TONE_CLASS } from "@/lib/tone";
 
@@ -11,9 +12,10 @@ type Balances = components["schemas"]["PairwiseBalance"][];
 type Props = { members: Members; balances: Balances; onAddPeople: () => void };
 
 export function PeopleCard({ members, balances, onAddPeople }: Props) {
+  const money = useMoney();
   const rows = balances.flatMap((balance) => {
     const member = members.find((m) => m.user_id === balance.user_id);
-    return member ? [{ member, balance: describePairwise(balance.balance_centavos) }] : [];
+    return member ? [{ member, balance: describePairwise(balance.balance_centavos, money) }] : [];
   });
 
   return (

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAddMember } from "@/hooks/useAddMember";
 import { useModalParam } from "@/hooks/useModalParam";
+import { useMoney } from "@/hooks/useMoney";
 import { useOnline } from "@/hooks/useOnline";
 import { describePairwise } from "@/lib/money";
 import { TONE_CLASS } from "@/lib/tone";
@@ -29,7 +30,7 @@ function MemberRow({ member, balances, meId, canRemove, onRemove }: RowProps) {
   const online = useOnline();
   const isMe = member.user_id === meId;
   const balance = balances.find((b) => b.user_id === member.user_id);
-  const described = describePairwise(balance?.balance_centavos ?? 0);
+  const described = describePairwise(balance?.balance_centavos ?? 0, useMoney());
 
   return (
     <li className="flex items-center justify-between gap-3 border-t border-line py-3">

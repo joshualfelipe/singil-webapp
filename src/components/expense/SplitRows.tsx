@@ -4,20 +4,24 @@ import type { ExpenseFormValues } from "@/components/expense/expenseSchema";
 import { SplitTypeTabs } from "@/components/expense/SplitTypeTabs";
 import { Avatar } from "@/components/group/Avatar";
 import { Input } from "@/components/ui/input";
+import { useCurrency, useMoney } from "@/hooks/useMoney";
+import { currencySymbol } from "@/lib/money";
 import { parsePesoToCentavos, sanitizeAmount, type SplitType, splitStatus } from "@/lib/split";
 
 type Member = components["schemas"]["MemberResponse"];
 type Props = { members: Member[]; meId: string; form: UseFormReturn<ExpenseFormValues> };
 
-const VALUE_UNIT: Record<SplitType, { prefix?: string; suffix?: string; label: string }> = {
+const VALUE_UNIT: Record<SplitType, { suffix?: string; label: string }> = {
   equal: { label: "" },
-  exact: { prefix: "₱", label: "amount" },
+  exact: { label: "amount" },
   percent: { suffix: "%", label: "percent" },
   shares: { suffix: "shares", label: "shares" },
 };
 
 function ValueInput({ form, index, member, type }: { form: Props["form"]; index: number; member: Member; type: SplitType }) {
-  const { prefix, suffix, label } = VALUE_UNIT[type];
+  const { suffix, label } = VALUE_UNIT[type];
+  const symbol = currencySymbol(useCurrency());
+  const prefix = type === "exact" ? symbol : undefined;
 
   return (
     <Controller
@@ -43,7 +47,7 @@ function ValueInput({ form, index, member, type }: { form: Props["form"]; index:
 
 export function SplitRows({ members, meId, form }: Props) {
   const [type, amount, rows] = useWatch({ control: form.control, name: ["split_type", "amount", "rows"] });
-  const status = splitStatus(type, parsePesoToCentavos(amount) ?? 0, rows);
+  const status = splitStatus(type, parsePesoToCentavos(amount) ?? 0, rows, useMoney());
 
   // Typed values mean something different per split type, so each switch starts clean
   function chooseType(next: SplitType) {

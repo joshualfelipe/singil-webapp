@@ -10,7 +10,8 @@ import { useModalParam } from "@/hooks/useModalParam";
 import { useOnline } from "@/hooks/useOnline";
 import { useCreateSettlement, useUndoSettlement } from "@/hooks/useSettlements";
 import { formatDate, todayInAppZone } from "@/lib/dates";
-import { formatPeso } from "@/lib/money";
+import { useCurrency, useMoney } from "@/hooks/useMoney";
+import { currencySymbol } from "@/lib/money";
 import { toastError } from "@/lib/notify";
 import { amountError, openBalances, paymentParties } from "@/lib/settle";
 import { centavosToInput, parsePesoToCentavos, sanitizeAmount } from "@/lib/split";
@@ -32,6 +33,8 @@ function OpenSettleDialog({ groupId, members, balances, meId, withUser, onClose 
   const [personId, setPersonId] = useState(first?.member.user_id ?? "");
   const [amountText, setAmountText] = useState(() => centavosToInput(first?.owed ?? 0));
   const [date, setDate] = useState(todayInAppZone);
+  const money = useMoney();
+  const currency = useCurrency();
   const createSettlement = useCreateSettlement(groupId);
   const undoSettlement = useUndoSettlement();
   const online = useOnline();
@@ -94,14 +97,14 @@ function OpenSettleDialog({ groupId, members, balances, meId, withUser, onClose 
             <select id="settle-person" className={SELECT_CLASS} value={personId} onChange={(e) => choosePerson(e.target.value)}>
               {openList.map(({ member, owed: open, direction: dir }) => (
                 <option key={member.user_id} value={member.user_id}>
-                  {member.name} · {dir === "paid" ? "you owe" : "owes you"} {formatPeso(open)}
+                  {member.name} · {dir === "paid" ? "you owe" : "owes you"} {money(open)}
                 </option>
               ))}
             </select>
           </Field>
           <Field label={direction === "paid" ? "Amount you’re paying" : "Amount you received"} htmlFor="settle-amount">
             <div className="relative">
-              <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xl font-semibold text-muted-foreground">₱</span>
+              <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xl font-semibold text-muted-foreground">{currencySymbol(currency)}</span>
               <Input
                 id="settle-amount"
                 inputMode="decimal"
@@ -112,7 +115,7 @@ function OpenSettleDialog({ groupId, members, balances, meId, withUser, onClose 
                 onChange={(event) => setAmountText(sanitizeAmount(event.target.value))}
               />
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">{direction === "paid" ? "You owe" : `${selected?.member.name} owes you`} {formatPeso(owed)} in total. Lower it for a partial payment.</p>
+            <p className="mt-1 text-xs text-muted-foreground">{direction === "paid" ? "You owe" : `${selected?.member.name} owes you`} {money(owed)} in total. Lower it for a partial payment.</p>
           </Field>
           <Field label="Date" htmlFor="settle-date">
             <input id="settle-date" type="date" className={FIELD_CLASS} value={date} onChange={(e) => setDate(e.target.value)} />
@@ -124,7 +127,7 @@ function OpenSettleDialog({ groupId, members, balances, meId, withUser, onClose 
           )}
           {selected && canSave && (
             <p className="rounded-lg bg-muted p-3 text-sm">
-              {direction === "paid" ? `You pay ${selected.member.name}` : `${selected.member.name} pays you`} {formatPeso(amount!)} on {formatDate(date)}
+              {direction === "paid" ? `You pay ${selected.member.name}` : `${selected.member.name} pays you`} {money(amount!)} on {formatDate(date)}
             </p>
           )}
           {createSettlement.error && (

@@ -1,5 +1,5 @@
 import type { components } from "@/api/schema";
-import { formatPeso } from "@/lib/money";
+import { DEFAULT_CURRENCY, moneyIn } from "@/lib/money";
 
 export type Notification = components["schemas"]["NotificationResponse"];
 
@@ -12,7 +12,7 @@ export function describeNotification(notification: Notification): string {
   const { type, data } = notification;
   const actor = text(data.actor_name);
   const group = text(data.group_name);
-  const amount = formatPeso(Number(data.amount_centavos ?? 0));
+  const amount = moneyIn(text(data.currency) || DEFAULT_CURRENCY)(Number(data.amount_centavos ?? 0));
 
   switch (type) {
     case "expense_added":

@@ -21,7 +21,7 @@ const members = [
 function overview(overrides: object = {}) {
   return {
     data: {
-      group: { id: "g1", name: "Boracay Trip", created_by: ME, version: 3, created_at: "2026-12-01T00:00:00Z" },
+      group: { id: "g1", name: "Boracay Trip", currency: "PHP", created_by: ME, version: 3, created_at: "2026-12-01T00:00:00Z" },
       members,
       my_net_centavos: -187500,
       my_balances: [
