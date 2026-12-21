@@ -1,7 +1,8 @@
 import type { components } from "@/api/schema";
 import { Card, Row } from "@/components/group/Card";
-import { LoadMoreButton } from "@/components/group/LoadMoreButton";
+import { Pager } from "@/components/group/Pager";
 import { PaymentDialog } from "@/components/group/PaymentDialog";
+import { usePager } from "@/hooks/usePager";
 import { useModalParam } from "@/hooks/useModalParam";
 import { formatDate } from "@/lib/dates";
 import {
@@ -105,9 +106,10 @@ export function HistoryRows({ items, members, meId, onSelect, onSelectPayment, s
   );
 }
 
-type Props = RowsProps & { className?: string; hasMore?: boolean; loadingMore?: boolean; onLoadMore?: () => void };
+type Props = RowsProps & { className?: string; hasMore?: boolean; loadingMore?: boolean; onLoadMore: () => unknown };
 
 export function HistoryCard({ className, hasMore = false, loadingMore = false, onLoadMore, ...rows }: Props) {
+  const pager = usePager({ items: rows.items, hasMore, fetching: loadingMore, fetchMore: onLoadMore });
   const { modal, paymentId, open, close } = useModalParam();
   const payment = modal === "payment" ? rows.items.find((item) => item.id === paymentId) : undefined;
 
@@ -115,8 +117,8 @@ export function HistoryCard({ className, hasMore = false, loadingMore = false, o
     <Card className={className}>
       <h2 className="text-[17px] font-semibold">History</h2>
       <p className="text-sm text-muted-foreground">Only expenses and payments you are involved in</p>
-      <HistoryRows {...rows} onSelectPayment={(id) => open("payment", { payment: id })} />
-      {hasMore && onLoadMore && <LoadMoreButton loading={loadingMore} onClick={onLoadMore} />}
+      <HistoryRows {...rows} items={pager.rows} onSelectPayment={(id) => open("payment", { payment: id })} />
+      <Pager pager={pager} />
       {payment && !isExpense(payment) && <PaymentDialog item={payment} members={rows.members} meId={rows.meId} onClose={close} />}
     </Card>
   );
