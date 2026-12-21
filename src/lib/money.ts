@@ -23,7 +23,12 @@ export function moneyIn(currency: string | undefined): Money {
   currency ||= DEFAULT_CURRENCY;
   let format = formatters.get(currency);
   if (!format) {
-    format = new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: 2 });
+    format = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      minimumFractionDigits: 2,
+    });
     formatters.set(currency, format);
   }
   const formatter = format;
