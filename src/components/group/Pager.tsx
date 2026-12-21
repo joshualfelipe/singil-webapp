@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PAGE_SIZES, type Pager as PagerState } from "@/hooks/usePager";
 
@@ -22,14 +23,14 @@ export function Pager({ pager }: { pager: PagerState }) {
         </select>
       </label>
       <div className="flex items-center gap-2">
-        <Button variant="outline" className="h-11" disabled={!pager.hasPrevious} onClick={pager.previous}>
-          Previous
+        <Button variant="outline" className="size-11 p-0" aria-label="Previous" disabled={!pager.hasPrevious} onClick={pager.previous}>
+          <ChevronLeft className="size-5" />
         </Button>
         <span className="min-w-16 text-center text-muted-foreground">
           {pager.loading ? "Loading…" : `Page ${pager.page + 1}`}
         </span>
-        <Button variant="outline" className="h-11" disabled={!pager.hasNext} onClick={pager.next}>
-          Next
+        <Button variant="outline" className="size-11 p-0" aria-label="Next" disabled={!pager.hasNext} onClick={pager.next}>
+          <ChevronRight className="size-5" />
         </Button>
       </div>
     </div>
