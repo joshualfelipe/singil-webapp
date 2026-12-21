@@ -18,7 +18,9 @@ const formatters = new Map<string, Intl.NumberFormat>();
 
 // Amounts are stored as integer hundredths of the currency (centavos) in every currency, so
 // every currency shows two decimals; only display divides by 100
-export function moneyIn(currency: string): Money {
+export function moneyIn(currency: string | undefined): Money {
+  // An API that has not been updated yet sends no currency; show pesos instead of crashing
+  currency ||= DEFAULT_CURRENCY;
   let format = formatters.get(currency);
   if (!format) {
     format = new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: 2 });
@@ -29,7 +31,8 @@ export function moneyIn(currency: string): Money {
 }
 
 // The short sign for amount fields: ₱, $, ¥, ฿
-export function currencySymbol(currency: string): string {
+export function currencySymbol(currency: string | undefined): string {
+  currency ||= DEFAULT_CURRENCY;
   const parts = new Intl.NumberFormat("en-US", { style: "currency", currency, currencyDisplay: "narrowSymbol" }).formatToParts(0);
   return parts.find((part) => part.type === "currency")?.value ?? currency;
 }
