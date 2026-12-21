@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { type ExpenseFormValues, expenseSchema, toExpenseRequest } from "./expenseSchema";
+import { moneyIn } from "@/lib/money";
+import { createExpenseSchema, type ExpenseFormValues, toExpenseRequest } from "./expenseSchema";
+
+const expenseSchema = createExpenseSchema(moneyIn("PHP"));
 
 const valid: ExpenseFormValues = {
   description: "  Seafood dinner ",

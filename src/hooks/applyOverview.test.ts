@@ -10,6 +10,7 @@ vi.mock("@/api/client", () => ({ api: {} }));
 type Overview = components["schemas"]["GroupOverviewResponse"];
 
 const overview = {
+  group: { name: "Trip", currency: "PHP" },
   members: [{}, {}, {}],
   my_net_centavos: -5000,
 } as Overview;
@@ -20,8 +21,8 @@ describe("applyOverview", () => {
     client.setQueryData(ME_KEY, {
       id: "u1",
       groups: [
-        { id: "g1", name: "Trip", member_count: 2, my_net_centavos: 0 },
-        { id: "g2", name: "Flat", member_count: 4, my_net_centavos: 700 },
+        { id: "g1", name: "Trip", currency: "PHP", member_count: 2, my_net_centavos: 0 },
+        { id: "g2", name: "Flat", currency: "PHP", member_count: 4, my_net_centavos: 700 },
       ],
     });
 
@@ -30,8 +31,8 @@ describe("applyOverview", () => {
     expect(client.getQueryData(groupOverviewKey("g1"))).toBe(overview);
     const me = client.getQueryData<{ groups: object[] }>(ME_KEY);
     expect(me?.groups).toEqual([
-      { id: "g1", name: "Trip", member_count: 3, my_net_centavos: -5000 },
-      { id: "g2", name: "Flat", member_count: 4, my_net_centavos: 700 },
+      { id: "g1", name: "Trip", currency: "PHP", member_count: 3, my_net_centavos: -5000 },
+      { id: "g2", name: "Flat", currency: "PHP", member_count: 4, my_net_centavos: 700 },
     ]);
   });
 
@@ -47,7 +48,7 @@ describe("applyOverview", () => {
 describe("applyCreatedGroup", () => {
   it("puts the new group at the top of the list and caches its overview", () => {
     const client = new QueryClient();
-    client.setQueryData(ME_KEY, { id: "u1", groups: [{ id: "g1", name: "Trip", member_count: 2, my_net_centavos: 0 }] });
+    client.setQueryData(ME_KEY, { id: "u1", groups: [{ id: "g1", name: "Trip", currency: "PHP", member_count: 2, my_net_centavos: 0 }] });
     const created = { id: "g2", name: "Flat" } as components["schemas"]["GroupResponse"];
 
     applyCreatedGroup(client, created, { members: [{}], my_net_centavos: 0 } as Overview);

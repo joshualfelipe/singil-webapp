@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { components } from "@/api/schema";
-import { type ExpenseFormValues, expenseSchema } from "@/components/expense/expenseSchema";
+import { createExpenseSchema, type ExpenseFormValues } from "@/components/expense/expenseSchema";
+import { useMoney } from "@/hooks/useMoney";
 import { todayInAppZone } from "@/lib/dates";
 
 type Member = components["schemas"]["MemberResponse"];
@@ -20,8 +21,9 @@ function emptyExpense(members: Member[], meId: string): ExpenseFormValues {
 
 // New expenses start as an equal split between everyone, paid by me, dated today in Manila
 export function useExpenseForm(members: Member[], meId: string, initial?: ExpenseFormValues) {
+  const money = useMoney();
   return useForm<ExpenseFormValues>({
-    resolver: zodResolver(expenseSchema),
+    resolver: zodResolver(createExpenseSchema(money)),
     mode: "onChange",
     defaultValues: initial ?? emptyExpense(members, meId),
   });

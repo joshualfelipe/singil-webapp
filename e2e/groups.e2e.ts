@@ -11,6 +11,7 @@ const ME = {
       member_count: 3,
       my_net_centavos: 150000,
       created_by: "u9",
+      currency: "PHP",
     },
     {
       id: "g2",
@@ -18,6 +19,7 @@ const ME = {
       member_count: 2,
       my_net_centavos: -2550,
       created_by: "u9",
+      currency: "PHP",
     },
   ],
 };

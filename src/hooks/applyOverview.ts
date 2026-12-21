@@ -16,7 +16,13 @@ export function applyOverview(queryClient: QueryClient, groupId: string, overvie
 function withGroupNet(me: Me, groupId: string, overview: Overview): Me {
   const groups = me.groups.map((group) =>
     group.id === groupId
-      ? { ...group, my_net_centavos: overview.my_net_centavos, member_count: overview.members.length }
+      ? {
+          ...group,
+          name: overview.group.name,
+          currency: overview.group.currency,
+          my_net_centavos: overview.my_net_centavos,
+          member_count: overview.members.length,
+        }
       : group,
   );
   return { ...me, groups };
@@ -33,6 +39,7 @@ function withNewGroup(me: Me, group: Group, overview: Overview): Me {
     id: group.id,
     name: group.name,
     created_by: group.created_by,
+    currency: group.currency,
     member_count: overview.members.length,
     my_net_centavos: overview.my_net_centavos,
   };

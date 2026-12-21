@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActivityCard } from "./ActivityCard";
 
@@ -52,18 +52,16 @@ describe("ActivityCard", () => {
     });
   });
 
-  it("pages with the cursor", async () => {
+  it("fetches the next server page with the cursor when the page has room", async () => {
     get
       .mockResolvedValueOnce(ok({ items: [entry(2, "Lunch")], next_cursor: "c1" }))
       .mockResolvedValueOnce(ok({ items: [entry(1, "Taxi")], next_cursor: null }));
     renderCard();
-    fireEvent.click(await screen.findByRole("button", { name: "Load more" }));
-
     expect(await screen.findByText("Ana Cruz added “Taxi” (₱100.00)")).toBeTruthy();
     expect(get).toHaveBeenLastCalledWith("/api/v1/groups/{group_id}/activity", {
       params: { path: { group_id: "g1" }, query: { cursor: "c1" } },
     });
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Load more" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Next" })).toBeNull());
   });
 
   it("says so when there is no activity", async () => {

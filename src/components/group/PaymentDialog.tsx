@@ -3,6 +3,7 @@ import { saveErrorMessage } from "@/api/errors";
 import type { components } from "@/api/schema";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useMoney } from "@/hooks/useMoney";
 import { useOnline } from "@/hooks/useOnline";
 import { useUndoSettlement } from "@/hooks/useSettlements";
 import { formatDate } from "@/lib/dates";
@@ -16,7 +17,7 @@ type Props = { item: SettlementItem; members: Members; meId: string; onClose: ()
 export function PaymentDialog({ item, members, meId, onClose }: Props) {
   const undoSettlement = useUndoSettlement();
   const online = useOnline();
-  const payment = describeSettlement(item, members, meId);
+  const payment = describeSettlement(item, members, meId, useMoney());
 
   function undo() {
     undoSettlement.mutate(item.id, {

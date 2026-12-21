@@ -2,31 +2,35 @@ import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
 import { saveErrorMessage } from "@/api/errors";
 import { DeleteGroupDialog } from "@/components/group/DeleteGroupDialog";
+import { CurrencySelect } from "@/components/CurrencySelect";
 import { ResponsiveDialog } from "@/components/ResponsiveDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useOnline } from "@/hooks/useOnline";
 import { useModalParam } from "@/hooks/useModalParam";
-import { useRenameGroup } from "@/hooks/useRenameGroup";
+import { useUpdateGroup } from "@/hooks/useRenameGroup";
+import type { Currency } from "@/lib/money";
 
 const MAX_NAME_LENGTH = 80;
 const FORM_ID = "rename-group-form";
 
-type Props = { groupId: string; currentName: string; createdBy: string; meId: string };
+type Props = { groupId: string; currentName: string; currentCurrency: Currency; createdBy: string; meId: string };
 
-function OpenRenameDialog({ groupId, currentName, createdBy, meId, onClose }: Props & { onClose: () => void }) {
+function OpenRenameDialog({ groupId, currentName, currentCurrency, createdBy, meId, onClose }: Props & { onClose: () => void }) {
   const [name, setName] = useState(currentName);
+  const [currency, setCurrency] = useState(currentCurrency);
   const [deleting, setDeleting] = useState(false);
-  const renameGroup = useRenameGroup(groupId);
+  const renameGroup = useUpdateGroup(groupId);
   const online = useOnline();
   const trimmed = name.trim();
-  const canSave = trimmed !== "" && trimmed !== currentName && !renameGroup.isPending && online;
+  const changed = trimmed !== currentName || currency !== currentCurrency;
+  const canSave = trimmed !== "" && changed && !renameGroup.isPending && online;
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    renameGroup.mutate(trimmed, {
+    renameGroup.mutate({ name: trimmed, currency }, {
       onSuccess: () => {
-        toast.success("Group renamed");
+        toast.success("Group updated");
         onClose();
       },
     });
@@ -36,12 +40,12 @@ function OpenRenameDialog({ groupId, currentName, createdBy, meId, onClose }: Pr
     <ResponsiveDialog
       open
       onClose={onClose}
-      title="Rename group"
+      title="Edit group"
       maxWidth={440}
-      dirty={trimmed !== currentName}
+      dirty={changed}
       footer={
         <Button type="submit" form={FORM_ID} loading={renameGroup.isPending} className="h-12 w-full" disabled={!canSave}>
-          Save name
+          Save changes
         </Button>
       }
     >
@@ -57,6 +61,15 @@ function OpenRenameDialog({ groupId, currentName, createdBy, meId, onClose }: Pr
           className="h-12 text-base"
           autoFocus
         />
+        <label htmlFor="group-currency" className="mt-4 mb-1 block text-[13px] font-semibold">
+          Currency
+        </label>
+        <CurrencySelect id="group-currency" value={currency} onChange={setCurrency} />
+        {currency !== currentCurrency && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            Amounts keep their numbers; only the currency label changes. Nothing is converted.
+          </p>
+        )}
         {renameGroup.error && (
           <p role="alert" className="mt-1 text-sm text-danger">
             {saveErrorMessage(renameGroup.error)}

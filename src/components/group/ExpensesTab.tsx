@@ -9,7 +9,8 @@ import { withFormerMembers } from "@/lib/history";
 
 type Overview = components["schemas"]["GroupOverviewResponse"];
 
-// Two columns from 900px: History on the left, balance and people on the right
+// Two columns from 900px: History on the left, balance and people on the right.
+// The first row fits its content, so People sits right under the balance card however long History is
 const HISTORY_COLUMN = "min-[900px]:col-start-1 min-[900px]:row-span-2 min-[900px]:row-start-1";
 
 type Props = {
@@ -31,7 +32,7 @@ export function ExpensesTab({ groupId, data, meId, onAddExpense, onMembers, onSe
   const nextCursor = extraPages.length > 0 ? extraPages[extraPages.length - 1].next_cursor : data.next_cursor;
 
   return (
-    <div className="grid items-start gap-4 min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] min-[900px]:gap-6">
+    <div className="grid items-start gap-4 min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] min-[900px]:grid-rows-[auto_1fr] min-[900px]:gap-6">
       <BalanceCard
         netCentavos={data.my_net_centavos}
         actions={

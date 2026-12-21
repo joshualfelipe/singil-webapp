@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ExpensesTab } from "./ExpensesTab";
@@ -55,27 +55,24 @@ function renderTab(overview: Omit<typeof data, "next_cursor"> & { next_cursor: s
 }
 
 describe("ExpensesTab load more", () => {
-  it("fetches the page after the overview's first page and appends it", async () => {
+  it("fetches the page after the overview's first page and shows it on the same page", async () => {
     get.mockResolvedValue({
       data: { items: [expense("e2", "Breakfast")], next_cursor: null },
       response: new Response(null, { status: 200 }),
     });
     renderTab();
-    expect(get).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: "Load more" }));
 
     expect(await screen.findByText("Breakfast")).toBeTruthy();
     expect(screen.getByText("Dinner")).toBeTruthy();
     expect(get).toHaveBeenCalledWith("/api/v1/groups/{group_id}/history", {
       params: { path: { group_id: "g1" }, query: { view: "active", cursor: "first-cursor" } },
     });
-    expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
   });
 
-  it("shows no Load more button when the overview has the whole History", () => {
+  it("shows no pager when the overview has the whole History", () => {
     renderTab({ ...data, next_cursor: null });
 
-    expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
   });
 });

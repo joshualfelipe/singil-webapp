@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SettledCard } from "./SettledCard";
 
@@ -79,18 +79,16 @@ describe("SettledCard", () => {
     expect(screen.queryByText(/Someone/)).toBeNull();
   });
 
-  it("loads the next page with the cursor", async () => {
+  it("fetches the next server page with the cursor when the page has room", async () => {
     get
       .mockResolvedValueOnce(ok({ items: [expense("e1", "Lunch")], next_cursor: "c1" }))
       .mockResolvedValueOnce(ok({ items: [expense("e2", "Taxi")], next_cursor: null }));
     renderCard();
-    fireEvent.click(await screen.findByRole("button", { name: "Load more" }));
-
     expect(await screen.findByText("Taxi")).toBeTruthy();
     expect(get).toHaveBeenLastCalledWith("/api/v1/groups/{group_id}/history", {
       params: { path: { group_id: "g1" }, query: { view: "settled", cursor: "c1" } },
     });
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Load more" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Next" })).toBeNull());
   });
 
   it("says so when nothing is settled", async () => {

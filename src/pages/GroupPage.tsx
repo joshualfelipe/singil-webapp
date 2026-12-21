@@ -10,6 +10,7 @@ import { ExpensesTab } from "@/components/group/ExpensesTab";
 import { GroupHeader } from "@/components/group/GroupHeader";
 import { GroupSkeleton } from "@/components/group/GroupSkeleton";
 import { MembersDialog } from "@/components/group/MembersDialog";
+import { MoneyProvider } from "@/components/group/MoneyProvider";
 import { SettledCard } from "@/components/group/SettledCard";
 import { SettleDialog } from "@/components/settle/SettleDialog";
 import { GroupTabs } from "@/components/group/GroupTabs";
@@ -46,7 +47,7 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
           <ErrorCard onRetry={() => overview.refetch()} message={loadErrorMessage(overview.error)} />
         ))}
       {data && !isGroupGone(overview.error) && (
-        <>
+        <MoneyProvider currency={data.group.currency}>
           <GroupHeader
             group={data.group}
             memberCount={data.members.length}
@@ -73,7 +74,7 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
           <AddExpenseDialog groupId={groupId} members={meFirst(data.members, meId)} meId={meId} />
           <EditExpenseDialog members={meFirst(data.members, meId)} meId={meId} />
           <DeleteExpenseDialog />
-          <RenameGroupDialog groupId={groupId} currentName={data.group.name} createdBy={data.group.created_by} meId={meId} />
+          <RenameGroupDialog groupId={groupId} currentName={data.group.name} currentCurrency={data.group.currency} createdBy={data.group.created_by} meId={meId} />
           <SettleDialog
             groupId={groupId}
             members={data.members}
@@ -88,7 +89,7 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
             balances={data.my_balances}
             meId={meId}
           />
-        </>
+        </MoneyProvider>
       )}
     </main>
   );

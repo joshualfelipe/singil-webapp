@@ -1,7 +1,9 @@
 import type { components } from "@/api/schema";
 import { Card, Row } from "@/components/group/Card";
-import { LoadMoreButton } from "@/components/group/LoadMoreButton";
+import { Pager } from "@/components/group/Pager";
 import { PaymentDialog } from "@/components/group/PaymentDialog";
+import { useMoney } from "@/hooks/useMoney";
+import { usePager } from "@/hooks/usePager";
 import { useModalParam } from "@/hooks/useModalParam";
 import { formatDate } from "@/lib/dates";
 import {
@@ -24,14 +26,15 @@ function SettledBadge() {
 }
 
 function ExpenseRow({ item, members, meId, settled, onSelect }: ExpenseRowProps) {
-  const effect = describeExpense(item, meId);
+  const money = useMoney();
+  const effect = describeExpense(item, meId, money);
 
   return (
     <Row striped onSelect={onSelect}>
       <div className="min-w-0">
         <p className="font-semibold">{item.description}</p>
         <p className="text-sm text-muted-foreground">
-          {formatDate(item.expense_date)} · {describePayer(item, members, meId)}
+          {formatDate(item.expense_date)} · {describePayer(item, members, meId, money)}
         </p>
         {item.note && <p className="truncate text-sm italic text-muted-foreground">“{item.note}”</p>}
       </div>
@@ -48,7 +51,7 @@ function ExpenseRow({ item, members, meId, settled, onSelect }: ExpenseRowProps)
 type SettlementRowProps = { item: SettlementItem; members: Members; meId: string; settled: boolean; onSelect?: () => void };
 
 function SettlementRow({ item, members, meId, settled, onSelect }: SettlementRowProps) {
-  const payment = describeSettlement(item, members, meId);
+  const payment = describeSettlement(item, members, meId, useMoney());
 
   return (
     <Row striped onSelect={onSelect}>
@@ -105,9 +108,10 @@ export function HistoryRows({ items, members, meId, onSelect, onSelectPayment, s
   );
 }
 
-type Props = RowsProps & { className?: string; hasMore?: boolean; loadingMore?: boolean; onLoadMore?: () => void };
+type Props = RowsProps & { className?: string; hasMore?: boolean; loadingMore?: boolean; onLoadMore: () => unknown };
 
 export function HistoryCard({ className, hasMore = false, loadingMore = false, onLoadMore, ...rows }: Props) {
+  const pager = usePager({ items: rows.items, hasMore, fetching: loadingMore, fetchMore: onLoadMore });
   const { modal, paymentId, open, close } = useModalParam();
   const payment = modal === "payment" ? rows.items.find((item) => item.id === paymentId) : undefined;
 
@@ -115,8 +119,8 @@ export function HistoryCard({ className, hasMore = false, loadingMore = false, o
     <Card className={className}>
       <h2 className="text-[17px] font-semibold">History</h2>
       <p className="text-sm text-muted-foreground">Only expenses and payments you are involved in</p>
-      <HistoryRows {...rows} onSelectPayment={(id) => open("payment", { payment: id })} />
-      {hasMore && onLoadMore && <LoadMoreButton loading={loadingMore} onClick={onLoadMore} />}
+      <HistoryRows {...rows} items={pager.rows} onSelectPayment={(id) => open("payment", { payment: id })} />
+      <Pager pager={pager} />
       {payment && !isExpense(payment) && <PaymentDialog item={payment} members={rows.members} meId={rows.meId} onClose={close} />}
     </Card>
   );

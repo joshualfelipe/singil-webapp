@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { moneyIn } from "./money";
 import {
   centavosToInput,
   parsePesoToCentavos,
@@ -7,6 +8,8 @@ import {
   splitStatus,
   toParticipants,
 } from "./split";
+
+const peso = moneyIn("PHP");
 
 const row = (user_id: string, value = "", included = true): SplitRow => ({ user_id, included, value });
 
@@ -28,40 +31,40 @@ describe("amount parsing", () => {
 
 describe("splitStatus", () => {
   it("equal needs at least one person and a positive total", () => {
-    expect(splitStatus("equal", 10000, [row("a"), row("b")])).toEqual({
+    expect(splitStatus("equal", 10000, [row("a"), row("b")], peso)).toEqual({
       valid: true,
       message: "Split equally between 2 people",
     });
-    expect(splitStatus("equal", 10000, [row("a", "", false)]).valid).toBe(false);
-    expect(splitStatus("equal", 0, [row("a")]).valid).toBe(false);
+    expect(splitStatus("equal", 10000, [row("a", "", false)], peso).valid).toBe(false);
+    expect(splitStatus("equal", 0, [row("a")], peso).valid).toBe(false);
   });
 
   it("exact must add up to the total and shows what is left", () => {
-    const short = splitStatus("exact", 10000, [row("a", "30"), row("b", "50")]);
+    const short = splitStatus("exact", 10000, [row("a", "30"), row("b", "50")], peso);
     expect(short).toEqual({ valid: false, message: "₱80.00 of ₱100.00 assigned · ₱20.00 left" });
 
-    const over = splitStatus("exact", 10000, [row("a", "70"), row("b", "50")]);
+    const over = splitStatus("exact", 10000, [row("a", "70"), row("b", "50")], peso);
     expect(over.message).toBe("₱120.00 of ₱100.00 assigned · ₱20.00 over");
 
-    expect(splitStatus("exact", 10000, [row("a", "40"), row("b", "60")]).valid).toBe(true);
+    expect(splitStatus("exact", 10000, [row("a", "40"), row("b", "60")], peso).valid).toBe(true);
   });
 
   it("percent must reach exactly 100", () => {
-    expect(splitStatus("percent", 10000, [row("a", "33.33"), row("b", "66.67")]).valid).toBe(true);
-    const short = splitStatus("percent", 10000, [row("a", "50"), row("b", "30")]);
+    expect(splitStatus("percent", 10000, [row("a", "33.33"), row("b", "66.67")], peso).valid).toBe(true);
+    const short = splitStatus("percent", 10000, [row("a", "50"), row("b", "30")], peso);
     expect(short).toEqual({ valid: false, message: "80% of 100% assigned · 20% left" });
   });
 
   it("shares need a positive weight for everyone included", () => {
-    expect(splitStatus("shares", 10000, [row("a", "2"), row("b", "1")])).toEqual({
+    expect(splitStatus("shares", 10000, [row("a", "2"), row("b", "1")], peso)).toEqual({
       valid: true,
       message: "3 shares in total",
     });
-    expect(splitStatus("shares", 10000, [row("a", "2"), row("b", "")]).valid).toBe(false);
+    expect(splitStatus("shares", 10000, [row("a", "2"), row("b", "")], peso).valid).toBe(false);
   });
 
   it("ignores members who are not included", () => {
-    expect(splitStatus("exact", 10000, [row("a", "100"), row("b", "50", false)]).valid).toBe(true);
+    expect(splitStatus("exact", 10000, [row("a", "100"), row("b", "50", false)], peso).valid).toBe(true);
   });
 });
 

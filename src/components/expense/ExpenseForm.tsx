@@ -4,6 +4,8 @@ import { Field, FIELD_CLASS, SELECT_CLASS } from "@/components/expense/Field";
 import type { ExpenseFormValues } from "@/components/expense/expenseSchema";
 import { SplitRows } from "@/components/expense/SplitRows";
 import { Input } from "@/components/ui/input";
+import { useCurrency } from "@/hooks/useMoney";
+import { currencySymbol } from "@/lib/money";
 import { centavosToInput, parsePesoToCentavos, sanitizeAmount } from "@/lib/split";
 
 type Member = components["schemas"]["MemberResponse"];
@@ -18,6 +20,7 @@ type Props = {
 };
 
 function AmountField({ form }: Pick<Props, "form">) {
+  const symbol = currencySymbol(useCurrency());
   return (
     <Field label="Amount" htmlFor="amount" error={form.formState.errors.amount?.message}>
       <Controller
@@ -25,7 +28,7 @@ function AmountField({ form }: Pick<Props, "form">) {
         name="amount"
         render={({ field }) => (
           <div className="relative">
-            <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xl font-semibold text-muted-foreground">₱</span>
+            <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xl font-semibold text-muted-foreground">{symbol}</span>
             <Input
               id="amount"
               inputMode="decimal"

@@ -3,7 +3,7 @@ import { NewGroupDialog } from "@/components/groups/NewGroupDialog";
 import { Button } from "@/components/ui/button";
 import { useModalParam } from "@/hooks/useModalParam";
 import { useMe } from "@/hooks/useMe";
-import { describeBalance } from "@/lib/money";
+import { describeBalance, moneyIn } from "@/lib/money";
 import { TONE_CLASS } from "@/lib/tone";
 
 // Desktop only: jump between your groups without going back to the list
@@ -19,7 +19,7 @@ export function GroupSidebar() {
       <h2 className="px-2 text-[13px] font-semibold text-muted-foreground">Your groups</h2>
       <ul className="grid gap-1">
         {me?.groups.map((group) => {
-          const balance = describeBalance(group.my_net_centavos);
+          const balance = describeBalance(group.my_net_centavos, moneyIn(group.currency));
           return (
             <li key={group.id}>
               <NavLink
