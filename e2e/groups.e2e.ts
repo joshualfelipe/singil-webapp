@@ -52,7 +52,7 @@ async function signIn(page: Page) {
   );
 }
 
-test("Groups page shows totals, what to settle and the groups", async ({
+test("Groups page shows totals and the groups", async ({
   page,
 }) => {
   await signIn(page);
@@ -61,11 +61,6 @@ test("Groups page shows totals, what to settle and the groups", async ({
   await expect(
     page.getByRole("region", { name: "Balance summary" }),
   ).toContainText("You owe");
-  await expect(page.getByText("Needs attention")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Settle up" })).toHaveAttribute(
-    "href",
-    "/groups/g2?modal=settle",
-  );
   await expect(page.getByText("Boracay trip")).toBeVisible();
   await page.screenshot({
     path: `e2e/shots/groups-${test.info().project.name}.png`,

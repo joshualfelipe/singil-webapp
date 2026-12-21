@@ -41,9 +41,11 @@ describe("GroupsPage", () => {
 
     expect(await screen.findByText("Boracay trip")).toBeTruthy();
     expect(screen.getByText("3 members")).toBeTruthy();
-    expect(screen.getByText("you are owed ₱1,500.00")).toBeTruthy();
+    expect(screen.getByText("you are owed")).toBeTruthy();
+    expect(screen.getAllByText("₱1,500.00")).toHaveLength(2);
     expect(screen.getByText("1 member")).toBeTruthy();
-    expect(screen.getByText("you owe ₱25.50")).toBeTruthy();
+    expect(screen.getByText("you owe")).toBeTruthy();
+    expect(screen.getAllByText("₱25.50")).toHaveLength(2);
     expect(screen.getByText("settled up")).toBeTruthy();
   });
 

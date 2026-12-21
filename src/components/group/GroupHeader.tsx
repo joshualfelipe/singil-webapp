@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import type { components } from "@/api/schema";
 import { GroupActions } from "@/components/group/GroupActions";
 import { UpdatedLabel } from "@/components/group/UpdatedLabel";
-import { currencySymbol } from "@/lib/money";
+import { CurrencyBadge } from "@/components/CurrencyBadge";
 
 type Group = components["schemas"]["GroupDetails"];
 
@@ -41,7 +41,9 @@ export function GroupHeader({ group, memberCount, updatedAt, onAddExpense, onMem
             <Pencil className="size-5" />
           </button>
         </div>
-        <p className="text-sm text-muted-foreground">{members} · {group.currency} ({currencySymbol(group.currency)})</p>
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          {members} · <CurrencyBadge currency={group.currency} className="size-5 text-xs" /> {group.currency}
+        </p>
         <UpdatedLabel updatedAt={updatedAt} />
       </div>
       <GroupActions onAddExpense={onAddExpense} onMembers={onMembers} onSettle={onSettle} className="hidden min-[900px]:flex" />

@@ -5,7 +5,7 @@ import type { ExpenseFormValues } from "@/components/expense/expenseSchema";
 import { SplitRows } from "@/components/expense/SplitRows";
 import { Input } from "@/components/ui/input";
 import { useCurrency } from "@/hooks/useMoney";
-import { currencySymbol } from "@/lib/money";
+import { CurrencyBadge } from "@/components/CurrencyBadge";
 import { centavosToInput, parsePesoToCentavos, sanitizeAmount } from "@/lib/split";
 
 type Member = components["schemas"]["MemberResponse"];
@@ -20,7 +20,7 @@ type Props = {
 };
 
 function AmountField({ form }: Pick<Props, "form">) {
-  const symbol = currencySymbol(useCurrency());
+  const currency = useCurrency();
   return (
     <Field label="Amount" htmlFor="amount" error={form.formState.errors.amount?.message}>
       <Controller
@@ -28,13 +28,13 @@ function AmountField({ form }: Pick<Props, "form">) {
         name="amount"
         render={({ field }) => (
           <div className="relative">
-            <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xl font-semibold text-muted-foreground">{symbol}</span>
+            <CurrencyBadge currency={currency} className="absolute top-1/2 left-3 size-7 -translate-y-1/2 text-sm" />
             <Input
               id="amount"
               inputMode="decimal"
               placeholder="0.00"
               autoComplete="off"
-              className="h-14 pl-9 text-xl md:text-xl"
+              className="h-14 pl-12 text-xl md:text-xl"
               value={field.value}
               aria-invalid={!!form.formState.errors.amount}
               onChange={(event) => field.onChange(sanitizeAmount(event.target.value))}

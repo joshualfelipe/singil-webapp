@@ -1,39 +1,40 @@
-import { Trash2 } from "lucide-react";
-import { useState } from "react";
 import { Link } from "react-router";
 import type { components } from "@/api/schema";
-import { DeleteGroupDialog } from "@/components/group/DeleteGroupDialog";
-import { describeBalance, moneyIn } from "@/lib/money";
+import { moneyIn } from "@/lib/money";
 import { TONE_CLASS } from "@/lib/tone";
 
 type GroupSummary = components["schemas"]["GroupSummary"];
 
-export function GroupCard({ group, meId }: { group: GroupSummary; meId: string }) {
-  const [deleting, setDeleting] = useState(false);
-  const balance = describeBalance(group.my_net_centavos, moneyIn(group.currency));
+function balanceOf(net: number) {
+  if (net > 0) return { words: "you are owed", tone: "owed", amount: net } as const;
+  if (net < 0) return { words: "you owe", tone: "owe", amount: -net } as const;
+  return { words: "settled up", tone: "settled", amount: 0 } as const;
+}
+
+// The amount sits on the right so it is the first thing you see; deleting lives in the group's edit dialog
+export function GroupCard({ group }: { group: GroupSummary }) {
+  const balance = balanceOf(group.my_net_centavos);
   const members = group.member_count === 1 ? "1 member" : `${group.member_count} members`;
 
   return (
-    <li className="relative">
+    <li>
       <Link
         to={`/groups/${group.id}`}
-        className="block rounded-card border border-line bg-card p-4 hover:border-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="flex items-center justify-between gap-4 rounded-card border border-line bg-card p-4 hover:border-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
       >
-        <h2 className="text-base font-semibold">{group.name}</h2>
-        <p className="text-sm text-muted-foreground">{members}</p>
-        <p className={`mt-2 text-sm font-semibold ${TONE_CLASS[balance.tone]}`}>{balance.label}</p>
+        <span className="min-w-0">
+          <h2 className="truncate text-base font-semibold">{group.name}</h2>
+          <span className="block text-sm text-muted-foreground">{members}</span>
+        </span>
+        <span className="shrink-0 text-right">
+          <span className="block text-sm text-muted-foreground">{balance.words}</span>
+          {balance.amount > 0 && (
+            <span className={`block text-lg font-semibold ${TONE_CLASS[balance.tone]}`}>
+              {moneyIn(group.currency)(balance.amount)}
+            </span>
+          )}
+        </span>
       </Link>
-      {group.created_by === meId && (
-        <button
-          type="button"
-          aria-label={`Delete ${group.name}`}
-          className="absolute top-1/2 right-3 flex -translate-y-1/2 size-11 items-center justify-center rounded-full text-muted-foreground hover:text-danger focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          onClick={() => setDeleting(true)}
-        >
-          <Trash2 className="size-5" />
-        </button>
-      )}
-      {deleting && <DeleteGroupDialog groupId={group.id} groupName={group.name} onClose={() => setDeleting(false)} />}
     </li>
   );
 }

@@ -10,7 +10,7 @@ export function Pager({ pager }: { pager: PagerState }) {
       <label className="flex items-center gap-2 text-muted-foreground">
         Rows per page
         <select
-          className="h-11 rounded-md border bg-background px-2 text-foreground"
+          className="select-chevron h-11 rounded-md border bg-background pl-3 text-foreground"
           value={pager.size}
           onChange={(event) => pager.changeSize(Number(event.target.value))}
         >
