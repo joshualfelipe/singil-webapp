@@ -11,7 +11,7 @@ import { useOnline } from "@/hooks/useOnline";
 import { useCreateSettlement, useUndoSettlement } from "@/hooks/useSettlements";
 import { formatDate, todayInAppZone } from "@/lib/dates";
 import { useCurrency, useMoney } from "@/hooks/useMoney";
-import { currencySymbol } from "@/lib/money";
+import { CurrencyBadge } from "@/components/CurrencyBadge";
 import { toastError } from "@/lib/notify";
 import { amountError, openBalances, paymentParties } from "@/lib/settle";
 import { centavosToInput, parsePesoToCentavos, sanitizeAmount } from "@/lib/split";
@@ -104,13 +104,13 @@ function OpenSettleDialog({ groupId, members, balances, meId, withUser, onClose 
           </Field>
           <Field label={direction === "paid" ? "Amount you’re paying" : "Amount you received"} htmlFor="settle-amount">
             <div className="relative">
-              <span className="absolute top-1/2 left-3 -translate-y-1/2 text-xl font-semibold text-muted-foreground">{currencySymbol(currency)}</span>
+              <CurrencyBadge currency={currency} className="absolute top-1/2 left-3 size-7 -translate-y-1/2 text-sm" />
               <Input
                 id="settle-amount"
                 inputMode="decimal"
                 placeholder="0.00"
                 autoComplete="off"
-                className="h-14 pl-9 text-xl md:text-xl"
+                className="h-14 pl-12 text-xl md:text-xl"
                 value={amountText}
                 onChange={(event) => setAmountText(sanitizeAmount(event.target.value))}
               />
