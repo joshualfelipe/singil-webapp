@@ -157,8 +157,8 @@ export interface paths {
         delete: operations["delete_group_api_v1_groups__group_id__delete"];
         options?: never;
         head?: never;
-        /** Rename Group */
-        patch: operations["rename_group_api_v1_groups__group_id__patch"];
+        /** Update Group */
+        patch: operations["update_group_api_v1_groups__group_id__patch"];
         trace?: never;
     };
     "/api/v1/groups/{group_id}/transfer-ownership": {
@@ -468,6 +468,12 @@ export interface components {
         CreateGroupRequest: {
             /** Name */
             name: string;
+            /**
+             * Currency
+             * @default PHP
+             * @enum {string}
+             */
+            currency: "PHP" | "USD" | "JPY" | "SGD" | "TWD" | "THB";
         };
         /**
          * DeleteGroupResponse
@@ -653,6 +659,12 @@ export interface components {
              * Format: uuid
              */
             created_by: string;
+            /**
+             * Currency
+             * @default PHP
+             * @enum {string}
+             */
+            currency: "PHP" | "USD" | "JPY" | "SGD" | "TWD" | "THB";
             /** Version */
             version: number;
             /**
@@ -704,6 +716,12 @@ export interface components {
              * Format: uuid
              */
             created_by: string;
+            /**
+             * Currency
+             * @default PHP
+             * @enum {string}
+             */
+            currency: "PHP" | "USD" | "JPY" | "SGD" | "TWD" | "THB";
             /** Version */
             version: number;
             /**
@@ -731,6 +749,12 @@ export interface components {
              * Format: uuid
              */
             created_by: string;
+            /**
+             * Currency
+             * @default PHP
+             * @enum {string}
+             */
+            currency: "PHP" | "USD" | "JPY" | "SGD" | "TWD" | "THB";
             /** Member Count */
             member_count: number;
             /**
@@ -966,11 +990,6 @@ export interface components {
             /** Message */
             message: string;
         };
-        /** RenameGroupRequest */
-        RenameGroupRequest: {
-            /** Name */
-            name: string;
-        };
         /**
          * SettleAllRequest
          * @description Settle the whole balance with one person (D23).
@@ -1131,6 +1150,16 @@ export interface components {
         UnreadCount: {
             /** Unread Count */
             unread_count: number;
+        };
+        /**
+         * UpdateGroupRequest
+         * @description The new name, and optionally a new currency (None keeps the current one).
+         */
+        UpdateGroupRequest: {
+            /** Name */
+            name: string;
+            /** Currency */
+            currency?: ("PHP" | "USD" | "JPY" | "SGD" | "TWD" | "THB") | null;
         };
         /** UpdateProfileRequest */
         UpdateProfileRequest: {
@@ -1545,7 +1574,7 @@ export interface operations {
             };
         };
     };
-    rename_group_api_v1_groups__group_id__patch: {
+    update_group_api_v1_groups__group_id__patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -1556,7 +1585,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RenameGroupRequest"];
+                "application/json": components["schemas"]["UpdateGroupRequest"];
             };
         };
         responses: {
