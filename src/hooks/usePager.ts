@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export const PAGE_SIZES = [10, 20, 50];
+export const PAGE_SIZES = [5, 10, 20];
 
 type Source<T> = {
   items: T[];
