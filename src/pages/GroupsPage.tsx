@@ -8,7 +8,11 @@ import { Button } from "@/components/ui/button";
 import { useAfterDelay } from "@/hooks/useAfterDelay";
 import { useMe } from "@/hooks/useMe";
 import { useModalParam } from "@/hooks/useModalParam";
-import { useSession } from "@/hooks/useSession";
+
+// Groups where you owe money come first, since those are the ones to act on; the rest keep their order
+function oweFirst<T extends { my_net_centavos: number }>(groups: T[]): T[] {
+  return [...groups].sort((a, b) => Number(b.my_net_centavos < 0) - Number(a.my_net_centavos < 0));
+}
 
 function EmptyState() {
   return (
@@ -20,7 +24,6 @@ function EmptyState() {
 }
 
 export default function GroupsPage() {
-  const { session } = useSession();
   const me = useMe();
   const { open } = useModalParam();
   const showSkeleton = useAfterDelay(me.isPending);
@@ -37,8 +40,8 @@ export default function GroupsPage() {
       {me.data && me.data.groups.length > 0 && <BalanceSummary groups={me.data.groups} />}
       {me.data && me.data.groups.length > 0 && (
         <ul className="grid gap-3">
-          {me.data.groups.map((group) => (
-            <GroupCard key={group.id} group={group} meId={session?.user.id ?? ""} />
+          {oweFirst(me.data.groups).map((group) => (
+            <GroupCard key={group.id} group={group} />
           ))}
         </ul>
       )}
