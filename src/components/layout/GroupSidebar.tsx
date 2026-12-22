@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { NavLink } from "react-router";
+import { NavLink, useMatch } from "react-router";
 import type { components } from "@/api/schema";
 import { GroupMenu } from "@/components/groups/GroupMenu";
 import { NewGroupDialog } from "@/components/groups/NewGroupDialog";
@@ -14,14 +14,14 @@ type Group = components["schemas"]["GroupSummary"];
 
 function SidebarGroup({ group }: { group: Group }) {
   const balance = describeBalance(group.my_net_centavos, moneyIn(group.currency));
+  const selected = useMatch(`/groups/${group.id}/*`) !== null;
 
+  // The row carries the highlight so the "..." is part of it
   return (
-    <li className="flex items-center">
+    <li className={`flex items-center rounded-lg hover:bg-muted ${selected ? "bg-muted" : ""}`}>
       <NavLink
         to={`/groups/${group.id}`}
-        className={({ isActive }) =>
-          `block min-h-11 min-w-0 flex-1 rounded-lg px-2 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 ${isActive ? "bg-muted" : ""}`
-        }
+        className="block min-h-11 min-w-0 flex-1 rounded-lg px-2 py-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <span className="block truncate font-semibold">{group.name}</span>
         <span className={`block truncate text-xs font-semibold ${TONE_CLASS[balance.tone]}`}>{balance.label}</span>
