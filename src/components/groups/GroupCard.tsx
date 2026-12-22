@@ -1,9 +1,6 @@
-import { useState } from "react";
 import { Link } from "react-router";
 import type { components } from "@/api/schema";
-import { DeleteGroupDialog } from "@/components/group/DeleteGroupDialog";
 import { GroupMenu } from "@/components/groups/GroupMenu";
-import { useSession } from "@/hooks/useSession";
 import { moneyIn } from "@/lib/money";
 import { TONE_CLASS } from "@/lib/tone";
 
@@ -17,8 +14,6 @@ function balanceOf(net: number) {
 
 // The amount sits on the right so it is the first thing you see; the "..." hides or deletes the group
 export function GroupCard({ group }: { group: GroupSummary }) {
-  const { session } = useSession();
-  const [deleting, setDeleting] = useState(false);
   const balance = balanceOf(group.my_net_centavos);
   const members = group.member_count === 1 ? "1 member" : `${group.member_count} members`;
 
@@ -41,13 +36,7 @@ export function GroupCard({ group }: { group: GroupSummary }) {
           )}
         </span>
       </Link>
-      <GroupMenu
-        groupId={group.id}
-        hidden={group.hidden}
-        canDelete={group.created_by === session?.user.id}
-        onDelete={() => setDeleting(true)}
-      />
-      {deleting && <DeleteGroupDialog groupId={group.id} groupName={group.name} onClose={() => setDeleting(false)} />}
+      <GroupMenu group={group} />
     </li>
   );
 }

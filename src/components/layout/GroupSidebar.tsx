@@ -2,6 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { NavLink } from "react-router";
 import type { components } from "@/api/schema";
+import { GroupMenu } from "@/components/groups/GroupMenu";
 import { NewGroupDialog } from "@/components/groups/NewGroupDialog";
 import { Button } from "@/components/ui/button";
 import { useModalParam } from "@/hooks/useModalParam";
@@ -15,16 +16,17 @@ function SidebarGroup({ group }: { group: Group }) {
   const balance = describeBalance(group.my_net_centavos, moneyIn(group.currency));
 
   return (
-    <li>
+    <li className="flex items-center">
       <NavLink
         to={`/groups/${group.id}`}
         className={({ isActive }) =>
-          `block min-h-11 rounded-lg px-2 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 ${isActive ? "bg-muted" : ""}`
+          `block min-h-11 min-w-0 flex-1 rounded-lg px-2 py-2 text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 ${isActive ? "bg-muted" : ""}`
         }
       >
         <span className="block truncate font-semibold">{group.name}</span>
         <span className={`block truncate text-xs font-semibold ${TONE_CLASS[balance.tone]}`}>{balance.label}</span>
       </NavLink>
+      <GroupMenu group={group} />
     </li>
   );
 }
