@@ -22,6 +22,7 @@ function withGroupNet(me: Me, groupId: string, overview: Overview): Me {
           currency: overview.group.currency,
           my_net_centavos: overview.my_net_centavos,
           member_count: overview.members.length,
+          hidden: false, // any change is new activity, which brings a hidden group back
         }
       : group,
   );

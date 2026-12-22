@@ -31,7 +31,7 @@ describe("applyOverview", () => {
     expect(client.getQueryData(groupOverviewKey("g1"))).toBe(overview);
     const me = client.getQueryData<{ groups: object[] }>(ME_KEY);
     expect(me?.groups).toEqual([
-      { id: "g1", name: "Trip", currency: "PHP", member_count: 3, my_net_centavos: -5000 },
+      { id: "g1", name: "Trip", currency: "PHP", member_count: 3, my_net_centavos: -5000, hidden: false },
       { id: "g2", name: "Flat", currency: "PHP", member_count: 4, my_net_centavos: 700 },
     ]);
   });
