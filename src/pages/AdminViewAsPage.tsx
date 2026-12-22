@@ -11,7 +11,7 @@ export default function AdminViewAsPage({ tab }: { tab: "expenses" | "activity" 
       <div className="flex items-center justify-between gap-3 bg-secondary px-4 py-2 text-sm">
         <span className="font-semibold text-accent">Admin: viewing as a member</span>
         <Link to={`/admin/groups/${groupId}`} className="font-semibold underline">
-          Back to ledger
+          Back to admin
         </Link>
       </div>
       <GroupPage tab={tab} />
