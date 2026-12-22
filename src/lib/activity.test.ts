@@ -19,6 +19,7 @@ function entry(action: string, overrides: object = {}) {
     before: null,
     after: null,
     created_at: "2026-12-16T08:00:00Z",
+    by_admin: false,
     ...overrides,
   };
 }
