@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { components } from "@/api/schema";
-import { groupOverviewKey } from "@/hooks/useGroupOverview";
+import { adminKey, groupOverviewKey } from "@/hooks/useGroupOverview";
 import { ME_KEY } from "@/hooks/useMe";
 
 type Overview = components["schemas"]["GroupOverviewResponse"];
@@ -11,6 +11,8 @@ type Group = components["schemas"]["GroupResponse"];
 export function applyOverview(queryClient: QueryClient, groupId: string, overview: Overview) {
   queryClient.setQueryData(groupOverviewKey(groupId), overview);
   queryClient.setQueryData<Me>(ME_KEY, (me) => me && withGroupNet(me, groupId, overview));
+  // An admin's screens (ledger, viewing as a member) are separate copies; reload them
+  queryClient.invalidateQueries({ queryKey: adminKey(groupId) });
 }
 
 function withGroupNet(me: Me, groupId: string, overview: Overview): Me {

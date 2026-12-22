@@ -21,7 +21,10 @@ function ActivityRow({ entry, members, meId }: { entry: Entry; members: Members;
   return (
     <Row striped>
       <div className="min-w-0">
-        <p className="font-semibold">{text}</p>
+        <p className="font-semibold">
+          {text}
+          {entry.by_admin && <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-accent">Admin</span>}
+        </p>
         <p className="text-sm text-muted-foreground">{formatTimestamp(entry.created_at)}</p>
         {lines.map((line) => (
           <p key={line} className="text-sm text-muted-foreground">
@@ -34,8 +37,10 @@ function ActivityRow({ entry, members, meId }: { entry: Entry; members: Members;
 }
 
 // The audit log of the group: who did what, with before and after for edits
-export function ActivityCard({ groupId, members, meId }: { groupId: string; members: Members; meId: string }) {
-  const activity = useActivity(groupId);
+type CardProps = { groupId: string; members: Members; meId: string; asAdmin?: boolean };
+
+export function ActivityCard({ groupId, members, meId, asAdmin = false }: CardProps) {
+  const activity = useActivity(groupId, asAdmin);
   const showSkeleton = useAfterDelay(activity.isPending);
   const entries = activity.data?.pages.flatMap((page) => page.items) ?? [];
   const pager = usePager({

@@ -21,6 +21,7 @@ import { useRefreshOnVersion } from "@/hooks/useRefreshOnVersion";
 import { useModalParam } from "@/hooks/useModalParam";
 import { meFirst } from "@/lib/split";
 import { useSession } from "@/hooks/useSession";
+import { useViewAs } from "@/lib/viewAs";
 
 type Tab = "expenses" | "activity" | "settled";
 
@@ -32,7 +33,7 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
   const showSkeleton = useAfterDelay(overview.isPending);
   const data = overview.data;
   useRefreshOnVersion(groupId, data?.group.version);
-  const meId = session?.user.id ?? "";
+  const meId = useViewAs()?.memberId ?? session?.user.id ?? "";
   const addExpense = () => open("add-expense");
   const openMembers = () => open("members");
   const openSettle = () => open("settle");

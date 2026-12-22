@@ -1,6 +1,6 @@
 # Singil Web App
 
-The frontend for Singil, a Splitwise-style expense splitting app, built with React, Vite and TypeScript.
+The frontend for Singil, an expense splitting app, built with React, Vite and TypeScript.
 Sign-in is Google through Supabase, and all data comes from `singil-api`.
 
 ## Project Structure
@@ -35,6 +35,14 @@ VITE_API_URL=http://localhost:8000/api/v1
 VITE_SUPABASE_URL=https://<your-ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=<anon / publishable key>
 ```
+
+## Admin
+
+Admins are set by the API's `ADMIN_EMAILS`; the web app needs no env var because `/me` returns `is_admin`. Admins see an Admin link in the header.
+
+- `/admin` lists and searches all groups, or paste a group link
+- `/admin/groups/:id` shows the ledger, balances and activity, and lets admins add expenses, record payments, manage members, rename, and View as a member
+- Opening `/groups/:id` as an admin redirects to the admin view
 
 ## Run the App
 

@@ -38,6 +38,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Groups */
+        get: operations["list_groups_api_v1_admin_groups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{group_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Group Ledger */
+        get: operations["group_ledger_api_v1_admin_groups__group_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{group_id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Group Activity */
+        get: operations["group_activity_api_v1_admin_groups__group_id__activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{group_id}/as/{member_id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview As Member */
+        get: operations["overview_as_member_api_v1_admin_groups__group_id__as__member_id__overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/groups/{group_id}/as/{member_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History As Member */
+        get: operations["history_as_member_api_v1_admin_groups__group_id__as__member_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -455,6 +540,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * By Admin
+             * @default false
+             */
+            by_admin: boolean;
         };
         /**
          * ActivityPage
@@ -483,6 +573,168 @@ export interface components {
         AddMemberResult: {
             /** Message */
             message: string;
+        };
+        /** AdminExpenseItem */
+        AdminExpenseItem: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "expense";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Description */
+            description: string;
+            /** Amount Centavos */
+            amount_centavos: number;
+            /**
+             * Paid By
+             * Format: uuid
+             */
+            paid_by: string;
+            /**
+             * Expense Date
+             * Format: date
+             */
+            expense_date: string;
+            /**
+             * Split Type
+             * @enum {string}
+             */
+            split_type: "equal" | "exact" | "percent" | "shares";
+            /** Note */
+            note: string | null;
+            /** Splits */
+            splits: components["schemas"]["AdminSplit"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** AdminGroupList */
+        AdminGroupList: {
+            /** Items */
+            items: components["schemas"]["AdminGroupSummary"][];
+        };
+        /** AdminGroupSummary */
+        AdminGroupSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Currency
+             * @default PHP
+             * @enum {string}
+             */
+            currency: "PHP" | "USD" | "JPY" | "SGD" | "TWD" | "THB";
+            /** Owner Name */
+            owner_name: string;
+            /** Member Count */
+            member_count: number;
+            /** Total Spent Centavos */
+            total_spent_centavos: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * AdminLedger
+         * @description Everything in the group, newest first; net_centavos is positive when owed.
+         */
+        AdminLedger: {
+            group: components["schemas"]["GroupDetails"];
+            /** Members */
+            members: components["schemas"]["AdminMember"][];
+            /**
+             * Former Members
+             * @default []
+             */
+            former_members: components["schemas"]["MemberResponse"][];
+            /** Total Spent Centavos */
+            total_spent_centavos: number;
+            /** Items */
+            items: (components["schemas"]["AdminExpenseItem"] | components["schemas"]["AdminSettlementItem"])[];
+            /** Has More */
+            has_more: boolean;
+        };
+        /** AdminMember */
+        AdminMember: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Name */
+            name: string;
+            /** Avatar Url */
+            avatar_url: string | null;
+            /** Net Centavos */
+            net_centavos: number;
+        };
+        /** AdminSettlementItem */
+        AdminSettlementItem: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "settlement";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * From User
+             * Format: uuid
+             */
+            from_user: string;
+            /**
+             * To User
+             * Format: uuid
+             */
+            to_user: string;
+            /** Amount Centavos */
+            amount_centavos: number;
+            /**
+             * Settled On
+             * Format: date
+             */
+            settled_on: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** AdminSplit */
+        AdminSplit: {
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Share Centavos */
+            share_centavos: number;
         };
         /** CreateGroupRequest */
         CreateGroupRequest: {
@@ -888,6 +1140,11 @@ export interface components {
             created_at: string;
             /** Groups */
             groups: components["schemas"]["GroupSummary"][];
+            /**
+             * Is Admin
+             * @default false
+             */
+            is_admin: boolean;
         };
         /** MemberResponse */
         MemberResponse: {
@@ -1286,6 +1543,170 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_groups_api_v1_admin_groups_get: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminGroupList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    group_ledger_api_v1_admin_groups__group_id__get: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminLedger"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    group_activity_api_v1_admin_groups__group_id__activity_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_as_member_api_v1_admin_groups__group_id__as__member_id__overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_as_member_api_v1_admin_groups__group_id__as__member_id__history_get: {
+        parameters: {
+            query?: {
+                view?: "active" | "settled";
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                group_id: string;
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryPage"];
                 };
             };
             /** @description Validation Error */
