@@ -1,6 +1,6 @@
 # Singil Web App
 
-The frontend for Singil, a Splitwise-style expense splitting app, built with React, Vite and TypeScript.
+The frontend for Singil, an expense splitting app, built with React, Vite and TypeScript.
 Sign-in is Google through Supabase, and all data comes from `singil-api`.
 
 ## Project Structure
