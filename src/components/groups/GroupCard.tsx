@@ -1,5 +1,9 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import type { components } from "@/api/schema";
+import { DeleteGroupDialog } from "@/components/group/DeleteGroupDialog";
+import { GroupMenu } from "@/components/groups/GroupMenu";
+import { useSession } from "@/hooks/useSession";
 import { moneyIn } from "@/lib/money";
 import { TONE_CLASS } from "@/lib/tone";
 
@@ -11,16 +15,18 @@ function balanceOf(net: number) {
   return { words: "settled up", tone: "settled", amount: 0 } as const;
 }
 
-// The amount sits on the right so it is the first thing you see; deleting lives in the group's edit dialog
+// The amount sits on the right so it is the first thing you see; the "..." hides or deletes the group
 export function GroupCard({ group }: { group: GroupSummary }) {
+  const { session } = useSession();
+  const [deleting, setDeleting] = useState(false);
   const balance = balanceOf(group.my_net_centavos);
   const members = group.member_count === 1 ? "1 member" : `${group.member_count} members`;
 
   return (
-    <li>
+    <li className="flex items-center gap-1 rounded-card border border-line bg-card pr-2 hover:border-accent">
       <Link
         to={`/groups/${group.id}`}
-        className="flex items-center justify-between gap-4 rounded-card border border-line bg-card p-4 hover:border-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="flex min-w-0 flex-1 items-center justify-between gap-4 rounded-card p-4 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
       >
         <span className="min-w-0">
           <h2 className="truncate text-base font-semibold">{group.name}</h2>
@@ -35,6 +41,13 @@ export function GroupCard({ group }: { group: GroupSummary }) {
           )}
         </span>
       </Link>
+      <GroupMenu
+        groupId={group.id}
+        hidden={group.hidden}
+        canDelete={group.created_by === session?.user.id}
+        onDelete={() => setDeleting(true)}
+      />
+      {deleting && <DeleteGroupDialog groupId={group.id} groupName={group.name} onClose={() => setDeleting(false)} />}
     </li>
   );
 }

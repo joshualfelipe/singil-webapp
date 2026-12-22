@@ -1,3 +1,6 @@
+import { type ReactNode, useState } from "react";
+import { useSearchParams } from "react-router";
+import { ChevronDown } from "lucide-react";
 import { loadErrorMessage } from "@/api/errors";
 import { ErrorCard } from "@/components/ErrorCard";
 import { BalanceSummary } from "@/components/groups/BalanceSummary";
@@ -23,8 +26,34 @@ function EmptyState() {
   );
 }
 
+type Group = { hidden: boolean; my_net_centavos: number };
+
+// Hidden groups wait in a collapsed section under the list; /groups?hidden=1 opens it
+function HiddenGroups<T extends Group & { id: string }>({ groups, render }: { groups: T[]; render: (group: T) => ReactNode }) {
+  const [params] = useSearchParams();
+  const [open, setOpen] = useState(params.get("hidden") === "1");
+  if (groups.length === 0) return null;
+
+  return (
+    <section className="mt-6" aria-label="Hidden groups">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex min-h-11 w-full items-center justify-between rounded-lg px-2 text-sm font-semibold text-muted-foreground hover:bg-muted"
+      >
+        Hidden groups ({groups.length})
+        <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && <ul className="mt-2 grid gap-3">{groups.map(render)}</ul>}
+    </section>
+  );
+}
+
 export default function GroupsPage() {
   const me = useMe();
+  const visible = me.data?.groups.filter((group) => !group.hidden) ?? [];
+  const hidden = me.data?.groups.filter((group) => group.hidden) ?? [];
   const { open } = useModalParam();
   const showSkeleton = useAfterDelay(me.isPending);
 
@@ -38,13 +67,17 @@ export default function GroupsPage() {
       {me.isError && <ErrorCard onRetry={() => me.refetch()} message={loadErrorMessage(me.error)} />}
       {me.data?.groups.length === 0 && <EmptyState />}
       {me.data && me.data.groups.length > 0 && <BalanceSummary groups={me.data.groups} />}
-      {me.data && me.data.groups.length > 0 && (
+      {me.data && me.data.groups.length > 0 && visible.length === 0 && (
+        <p className="text-sm text-muted-foreground">All your groups are hidden. Open Hidden groups below to bring one back.</p>
+      )}
+      {visible.length > 0 && (
         <ul className="grid gap-3">
-          {oweFirst(me.data.groups).map((group) => (
+          {oweFirst(visible).map((group) => (
             <GroupCard key={group.id} group={group} />
           ))}
         </ul>
       )}
+      <HiddenGroups groups={hidden} render={(group) => <GroupCard key={group.id} group={group} />} />
       <NewGroupDialog />
     </main>
   );

@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import { NewGroupDialog } from "@/components/groups/NewGroupDialog";
 import { Button } from "@/components/ui/button";
 import { useModalParam } from "@/hooks/useModalParam";
@@ -10,6 +10,7 @@ import { TONE_CLASS } from "@/lib/tone";
 export function GroupSidebar() {
   const { data: me } = useMe();
   const { open } = useModalParam();
+  const hiddenCount = me?.groups.filter((group) => group.hidden).length ?? 0;
 
   return (
     <nav
@@ -18,7 +19,7 @@ export function GroupSidebar() {
     >
       <h2 className="px-2 text-[13px] font-semibold text-muted-foreground">Your groups</h2>
       <ul className="grid gap-1">
-        {me?.groups.map((group) => {
+        {me?.groups.filter((group) => !group.hidden).map((group) => {
           const balance = describeBalance(group.my_net_centavos, moneyIn(group.currency));
           return (
             <li key={group.id}>
@@ -35,6 +36,11 @@ export function GroupSidebar() {
           );
         })}
       </ul>
+      {hiddenCount > 0 && (
+        <Link to="/groups?hidden=1" className="px-2 text-xs font-semibold text-muted-foreground hover:underline">
+          Hidden groups ({hiddenCount})
+        </Link>
+      )}
       <Button variant="outline" className="mt-auto h-11" onClick={() => open("new-group")}>
         New group
       </Button>

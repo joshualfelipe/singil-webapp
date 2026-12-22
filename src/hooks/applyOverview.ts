@@ -42,6 +42,7 @@ function withNewGroup(me: Me, group: Group, overview: Overview): Me {
     currency: group.currency,
     member_count: overview.members.length,
     my_net_centavos: overview.my_net_centavos,
+    hidden: false,
   };
   return { ...me, groups: [summary, ...me.groups.filter((existing) => existing.id !== group.id)] };
 }
