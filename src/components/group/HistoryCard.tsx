@@ -1,7 +1,9 @@
 import type { components } from "@/api/schema";
 import { Card, Row } from "@/components/group/Card";
 import { Pager } from "@/components/group/Pager";
-import { PaymentDialog } from "@/components/group/PaymentDialog";
+import { PaymentModal } from "@/components/group/PaymentModal";
+import { SettleExpenseDialog } from "@/components/group/SettleExpenseDialog";
+import { Button } from "@/components/ui/button";
 import { useMoney } from "@/hooks/useMoney";
 import { usePager } from "@/hooks/usePager";
 import { useModalParam } from "@/hooks/useModalParam";
@@ -19,13 +21,20 @@ import { TONE_CLASS } from "@/lib/tone";
 
 type Members = components["schemas"]["MemberResponse"][];
 
-type ExpenseRowProps = { item: ExpenseItem; members: Members; meId: string; settled: boolean; onSelect?: () => void };
+type ExpenseRowProps = {
+  item: ExpenseItem;
+  members: Members;
+  meId: string;
+  settled: boolean;
+  onSelect?: () => void;
+  onSettle?: () => void;
+};
 
 function SettledBadge() {
   return <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">Settled</span>;
 }
 
-function ExpenseRow({ item, members, meId, settled, onSelect }: ExpenseRowProps) {
+function ExpenseRow({ item, members, meId, settled, onSelect, onSettle }: ExpenseRowProps) {
   const money = useMoney();
   const effect = describeExpense(item, meId, money);
 
@@ -43,6 +52,19 @@ function ExpenseRow({ item, members, meId, settled, onSelect }: ExpenseRowProps)
           {effect.label}
         </p>
         {settled && <SettledBadge />}
+        {onSettle && (
+          <Button
+            variant="outline"
+            className="h-8 px-3 text-xs"
+            onClick={(event) => {
+              event.stopPropagation();
+              onSettle();
+            }}
+            onKeyDown={(event) => event.stopPropagation()}
+          >
+            Settle
+          </Button>
+        )}
       </div>
     </Row>
   );
@@ -77,14 +99,21 @@ type RowsProps = {
   meId: string;
   // Active History: expenses open the edit modal. Omit for read-only rows
   onSelect?: (expenseId: string) => void;
-  // Active History: payments open a dialog where they can be undone
+  // Payments open a dialog where they can be undone
   onSelectPayment?: (settlementId: string) => void;
+  // Active History: expenses I still owe on get a Settle button that pays my share
+  onSettleExpense?: (expenseId: string) => void;
   // Settled history: rows carry a "Settled" badge
   settled?: boolean;
 };
 
-// Payments in the active History open a dialog to undo them; Settled history is read-only
-export function HistoryRows({ items, members, meId, onSelect, onSelectPayment, settled = false }: RowsProps) {
+// Only an expense someone else paid, where I have a share, can be settled by me
+function owesOn(item: ExpenseItem, meId: string) {
+  return item.paid_by !== meId && item.my_share_centavos > 0;
+}
+
+// Expenses open the edit modal and payments the undo dialog, in History and in Settled history
+export function HistoryRows({ items, members, meId, onSelect, onSelectPayment, onSettleExpense, settled = false }: RowsProps) {
   return items.map((item) =>
     isExpense(item) ? (
       <ExpenseRow
@@ -94,6 +123,7 @@ export function HistoryRows({ items, members, meId, onSelect, onSelectPayment, s
         meId={meId}
         settled={settled}
         onSelect={onSelect && (() => onSelect(item.id))}
+        onSettle={onSettleExpense && owesOn(item, meId) ? () => onSettleExpense(item.id) : undefined}
       />
     ) : (
       <SettlementRow
@@ -108,20 +138,34 @@ export function HistoryRows({ items, members, meId, onSelect, onSelectPayment, s
   );
 }
 
-type Props = RowsProps & { className?: string; hasMore?: boolean; loadingMore?: boolean; onLoadMore: () => unknown };
+type Props = RowsProps & {
+  groupId: string;
+  className?: string;
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore: () => unknown;
+};
 
-export function HistoryCard({ className, hasMore = false, loadingMore = false, onLoadMore, ...rows }: Props) {
+export function HistoryCard({ groupId, className, hasMore = false, loadingMore = false, onLoadMore, ...rows }: Props) {
   const pager = usePager({ items: rows.items, hasMore, fetching: loadingMore, fetchMore: onLoadMore });
-  const { modal, paymentId, open, close } = useModalParam();
-  const payment = modal === "payment" ? rows.items.find((item) => item.id === paymentId) : undefined;
+  const { modal, expenseId, open, close } = useModalParam();
+  const settling = modal === "settle-expense" ? rows.items.find((item) => item.id === expenseId) : undefined;
 
   return (
     <Card className={className}>
       <h2 className="text-[17px] font-semibold">History</h2>
       <p className="text-sm text-muted-foreground">Only expenses and payments you are involved in</p>
-      <HistoryRows {...rows} items={pager.rows} onSelectPayment={(id) => open("payment", { payment: id })} />
+      <HistoryRows
+        {...rows}
+        items={pager.rows}
+        onSelectPayment={(id) => open("payment", { payment: id })}
+        onSettleExpense={(id) => open("settle-expense", { expense: id })}
+      />
       <Pager pager={pager} />
-      {payment && !isExpense(payment) && <PaymentDialog item={payment} members={rows.members} meId={rows.meId} onClose={close} />}
+      <PaymentModal items={rows.items} members={rows.members} meId={rows.meId} />
+      {settling && isExpense(settling) && (
+        <SettleExpenseDialog groupId={groupId} item={settling} members={rows.members} meId={rows.meId} onClose={close} />
+      )}
     </Card>
   );
 }

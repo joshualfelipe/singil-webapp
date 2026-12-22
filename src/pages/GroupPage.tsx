@@ -36,6 +36,7 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
   const addExpense = () => open("add-expense");
   const openMembers = () => open("members");
   const openSettle = () => open("settle");
+  const editExpense = (expenseId: string) => open("edit-expense", { expense: expenseId });
 
   return (
     <main className="mx-auto grid max-w-6xl gap-4 p-4 min-[900px]:p-8">
@@ -66,11 +67,11 @@ export default function GroupPage({ tab = "expenses" }: { tab?: Tab }) {
               onAddExpense={addExpense}
               onMembers={openMembers}
               onSettle={openSettle}
-              onEditExpense={(expenseId) => open("edit-expense", { expense: expenseId })}
+              onEditExpense={editExpense}
             />
           )}
           {tab === "activity" && <ActivityCard groupId={groupId} members={data.members} meId={meId} />}
-          {tab === "settled" && <SettledCard groupId={groupId} members={data.members} meId={meId} />}
+          {tab === "settled" && <SettledCard groupId={groupId} members={data.members} meId={meId} onEditExpense={editExpense} />}
           <AddExpenseDialog groupId={groupId} members={meFirst(data.members, meId)} meId={meId} />
           <EditExpenseDialog members={meFirst(data.members, meId)} meId={meId} />
           <DeleteExpenseDialog />
