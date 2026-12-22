@@ -36,6 +36,14 @@ VITE_SUPABASE_URL=https://<your-ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=<anon / publishable key>
 ```
 
+## Admin
+
+Admins are set by the API's `ADMIN_EMAILS`; the web app needs no env var because `/me` returns `is_admin`. Admins see an Admin link in the header.
+
+- `/admin` lists and searches all groups, or paste a group link
+- `/admin/groups/:id` shows the ledger, balances and activity, and lets admins add expenses, record payments, manage members, rename, and View as a member
+- Opening `/groups/:id` as an admin redirects to the admin view
+
 ## Run the App
 
 From the project root (the API must be running on port 8000):
