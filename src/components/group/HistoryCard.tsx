@@ -47,7 +47,7 @@ function ExpenseRow({ item, members, meId, settled, onSelect, onSettle }: Expens
         </p>
         {item.note && <p className="truncate text-sm italic text-muted-foreground">“{item.note}”</p>}
       </div>
-      <div className="flex flex-col items-end gap-1">
+      <div className="flex flex-col items-end gap-2 py-1">
         <p className={`whitespace-nowrap text-right text-sm font-semibold ${TONE_CLASS[effect.tone]}`}>
           {effect.label}
         </p>
@@ -55,7 +55,7 @@ function ExpenseRow({ item, members, meId, settled, onSelect, onSettle }: Expens
         {onSettle && (
           <Button
             variant="outline"
-            className="h-8 px-3 text-xs"
+            className="h-9 px-4 text-sm"
             onClick={(event) => {
               event.stopPropagation();
               onSettle();
