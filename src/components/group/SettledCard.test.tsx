@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -51,20 +52,21 @@ function renderCard() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <SettledCard groupId="g1" members={members} meId={ME} />
+      <MemoryRouter>
+        <SettledCard groupId="g1" members={members} meId={ME} onEditExpense={() => {}} />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
 
 describe("SettledCard", () => {
-  it("lists settled expenses and payments read-only with a Settled badge", async () => {
+  it("lists settled expenses and payments with a Settled badge", async () => {
     get.mockResolvedValue(ok({ items: [expense("e1", "Lunch"), payment], next_cursor: null }));
     renderCard();
 
     expect(await screen.findByText("Lunch")).toBeTruthy();
     expect(screen.getByText("Payment")).toBeTruthy();
     expect(screen.getAllByText("Settled")).toHaveLength(2);
-    expect(screen.queryByRole("button")).toBeNull();
     expect(get).toHaveBeenCalledWith("/api/v1/groups/{group_id}/history", {
       params: { path: { group_id: "g1" }, query: { view: "settled", cursor: undefined } },
     });

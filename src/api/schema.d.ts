@@ -178,6 +178,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/groups/{group_id}/hidden": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Group Hidden
+         * @description Hide or unhide the group in my own list; other members are not affected.
+         */
+        put: operations["set_group_hidden_api_v1_groups__group_id__hidden_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -688,6 +708,11 @@ export interface components {
             former_members: components["schemas"]["MemberResponse"][];
             /** My Net Centavos */
             my_net_centavos: number;
+            /**
+             * Total Spent Centavos
+             * @default 0
+             */
+            total_spent_centavos: number;
             /** My Balances */
             my_balances: components["schemas"]["PairwiseBalance"][];
             /** Suggested Payments */
@@ -762,6 +787,21 @@ export interface components {
              * @default 0
              */
             my_net_centavos: number;
+            /**
+             * Hidden
+             * @default false
+             */
+            hidden: boolean;
+        };
+        /** GroupVisibilityRequest */
+        GroupVisibilityRequest: {
+            /** Hidden */
+            hidden: boolean;
+        };
+        /** GroupVisibilityResponse */
+        GroupVisibilityResponse: {
+            /** Hidden */
+            hidden: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1631,6 +1671,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MutationResponse_GroupDetails_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_group_hidden_api_v1_groups__group_id__hidden_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupVisibilityRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupVisibilityResponse"];
                 };
             };
             /** @description Validation Error */
